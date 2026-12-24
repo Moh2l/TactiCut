@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, CornerUpRight, Minus, Cone, Focus, Move, Camera, Check, Circle, Clapperboard, Download, FileVideo, Filter, Flashlight, Hexagon, Link2, LogOut, Menu, Pencil, PenTool, Layers, Play, Plus, Presentation, Radio, Repeat, Scissors, Settings, Square, Undo2, Trash2, Type, Upload, Video, Waypoints, X } from 'lucide-react';
+import { Activity, ArrowUpRight, CornerUpRight, Minus, Cone, Focus, Move, Camera, Check, Circle, Clapperboard, Download, FileVideo, Filter, Flashlight, Hexagon, Link2, LogOut, Menu, Pencil, PenTool, Layers, Play, Plus, Presentation, Radio, Repeat, Scissors, Settings, Square, Undo2, Trash2, Type, Upload, Video, Waypoints, X } from 'lucide-react';
 import './v2.css';
 import { supabase } from './lib/supabase';
 
