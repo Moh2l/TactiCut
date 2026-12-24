@@ -1726,3 +1726,35 @@
   height:30px!important;
  }
 }
+
+
+/* Analyse: donner assez de largeur aux sélecteurs pour que leurs menus restent lisibles dans leur carte. */
+@media(min-width:901px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+  grid-template-columns:150px minmax(0,1fr) 292px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+  overflow:visible!important;
+  min-width:0!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+  min-width:0!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  width:100%!important;
+  overflow:visible!important;
+  gap:8px!important;
+  padding:6px 8px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+  box-sizing:border-box!important;
+  flex:0 0 78px!important;
+  width:78px!important;
+  min-width:78px!important;
+  max-width:78px!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+ }
+}
