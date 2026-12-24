@@ -1692,3 +1692,37 @@
  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label:nth-of-type(3){grid-column:1/-1!important}
  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>button{min-height:38px!important}
 }
+
+
+/* Harmoniser les trois réglages : chaque contrôle est une vraie carte horizontale pleine largeur. */
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+ grid-column:1/-1!important;
+ width:100%!important;min-width:0!important;
+ height:48px!important;min-height:48px!important;
+ display:flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;padding:6px 10px!important;
+ border:1px solid #40566c!important;border-radius:8px!important;
+ background:#122337!important;color:#d0deeb!important;
+ font-size:10px!important;font-weight:700!important;
+}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+ flex:0 0 92px!important;width:92px!important;max-width:92px!important;min-width:92px!important;
+ height:32px!important;padding:4px 8px!important;
+ border:1px solid #526b82!important;border-radius:6px!important;
+ background:#0b1928!important;color:#f2f7fc!important;
+ font-size:10px!important;text-align:center!important;
+}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>button{
+ grid-column:auto!important;width:100%!important;min-width:0!important;
+}
+@media(max-width:900px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+  grid-column:1/-1!important;height:46px!important;min-height:46px!important;
+  padding:6px 10px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+  flex:0 0 88px!important;width:88px!important;max-width:88px!important;min-width:88px!important;
+  height:30px!important;
+ }
+}
