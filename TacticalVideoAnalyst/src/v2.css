@@ -1625,3 +1625,9 @@
  }
  .v2-match-pages>.v2-analysis-workspace .v2-analysis-colors{grid-column:1/-1!important}
 }
+
+@media(min-width:901px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-pause-tool span{
+  display:inline!important;font-size:17px!important;line-height:1!important;
+ }
+}
