@@ -1865,3 +1865,15 @@
 .v2-library-inline-preview>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:#94a3b8;font-size:12px}
 .v2-library-inline-preview .v2-library-preview-video{max-height:min(62vh,680px)}
 @media(max-width:600px){.v2-library-inline-preview{padding:12px;border-radius:12px}.v2-library-inline-preview>header h2{font-size:16px}.v2-library-inline-preview>footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Bibliothèque : liste et lecteur côte à côte */
+.v2-library-content{display:flex;align-items:flex-start;gap:20px;min-width:0}
+.v2-library-results{flex:1 1 100%;min-width:0}
+.v2-library-content.has-preview .v2-library-results{flex:1 1 56%;min-width:0}
+.v2-library-content.has-preview .v2-library-grid{grid-template-columns:minmax(0,1fr)}
+.v2-library-inline-preview{position:sticky;top:18px;flex:0 0 42%;width:42%;min-width:0;margin:0;padding:16px}
+.v2-library-inline-preview .v2-library-preview-video{max-height:calc(100vh - 230px);min-height:180px}
+.v2-library-inline-preview .v2-library-preview-loading{min-height:220px}
+.v2-library-inline-preview>footer{flex-wrap:wrap}
+@media(max-width:900px){.v2-library-content{display:flex;flex-direction:column}.v2-library-content.has-preview .v2-library-results{width:100%;flex:auto}.v2-library-content.has-preview .v2-library-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.v2-library-inline-preview{position:static;flex:none;width:100%;max-width:none;order:-1}}
