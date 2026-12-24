@@ -1532,3 +1532,96 @@
   width:10px!important;height:10px!important;
  }
 }
+
+
+/* Palette Analyse: bouton Modifier pleine largeur, puis outils et réglages en deux colonnes. */
+@media(min-width:901px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:8px!important;overflow:hidden!important;
+  padding:8px 5px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;align-items:center!important;justify-items:center!important;
+  gap:5px!important;width:100%!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button{
+  width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;
+  padding:2px!important;border-radius:6px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button svg{
+  width:16px!important;height:16px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier{
+  grid-column:1/-1!important;width:100%!important;min-width:0!important;height:34px!important;
+  min-height:34px!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;gap:4px!important;
+  padding:4px!important;border:1px solid #53677d!important;
+  background:#14263a!important;color:#dce8f4!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier span{
+  display:inline!important;font-size:8px!important;font-weight:800!important;white-space:nowrap!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier i{
+  display:inline!important;font-size:8px!important;font-style:normal!important;font-weight:900!important;
+  padding:2px 3px!important;border-radius:3px!important;background:#34475b!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier.active{
+  border-color:#39a9d8!important;background:#12364b!important;color:#8bdcff!important;
+  box-shadow:inset 0 0 0 1px #39a9d8!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier.active i{
+  background:#17658a!important;color:#fff!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-pause-tool{
+  display:grid!important;place-items:center!important;background:#182c3f!important;
+  color:#f2c56b!important;border:1px solid #53677d!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;align-items:center!important;justify-items:stretch!important;
+  gap:5px!important;width:100%!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-colors{
+  grid-column:1/-1!important;display:grid!important;
+  grid-template-columns:repeat(5,1fr)!important;justify-items:center!important;
+  gap:5px!important;width:100%!important;padding:3px 0!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-colors button{
+  width:11px!important;height:11px!important;min-width:11px!important;min-height:11px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings label{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:2px!important;width:100%!important;height:34px!important;
+  padding:2px!important;font-size:8px!important;white-space:nowrap!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings label select{
+  width:100%!important;min-width:0!important;max-width:62px!important;
+  padding:2px!important;font-size:9px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>button{
+  width:100%!important;min-width:0!important;height:28px!important;min-height:28px!important;
+  display:grid!important;place-items:center!important;
+ }
+}
+@media(max-width:900px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{gap:7px!important}
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup{
+  display:grid!important;grid-template-columns:repeat(2,minmax(34px,1fr))!important;
+  gap:5px!important;flex:1 1 100%!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier{
+  grid-column:1/-1!important;width:100%!important;min-height:34px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier span,
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier i{
+  display:inline!important;font-size:10px!important;font-style:normal!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:6px!important;width:100%!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-colors{grid-column:1/-1!important}
+}
