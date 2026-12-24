@@ -1895,3 +1895,9 @@
 .v2-library-annotated-player>.v2-presentation-annotation-overlay g{pointer-events:none}
 .v2-library-inline-preview .v2-presentation-pause-summary{margin:10px 0 0}
 @media(max-width:600px){.v2-library-annotated-player{min-height:150px}.v2-library-annotated-player>video{max-height:55vh}}
+
+
+/* Le lecteur Présentation reprend exactement le ratio du canevas d’Analyse. */
+.v2-presentation-annotated-player{width:100%!important;height:auto!important;max-height:100%!important;min-height:0!important;aspect-ratio:1.875;overflow:hidden!important}
+.v2-presentation-annotated-player>video{width:100%!important;height:100%!important;object-fit:fill!important}
+.v2-presentation-annotated-player>.v2-presentation-annotation-overlay{width:100%!important;height:100%!important;inset:0!important}
