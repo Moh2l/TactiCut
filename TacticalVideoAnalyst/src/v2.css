@@ -1854,3 +1854,14 @@
 .v2-library-preview-modal>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;color:#94a3b8;font-size:12px}
 .v2-library-preview-button{border-color:rgba(53,201,138,.4)!important;color:#6ee7b7!important}
 @media(max-width:600px){.v2-library-preview-backdrop{padding:10px}.v2-library-preview-modal{padding:13px;border-radius:12px}.v2-library-preview-modal>header h2{font-size:16px}.v2-library-preview-video{max-height:55vh}.v2-library-preview-loading{min-height:190px}}
+
+
+/* Lecteur intégré à la page Bibliothèque */
+.v2-library-inline-preview{margin:18px 0 22px;padding:18px;border:1px solid var(--line,#334155);border-radius:16px;background:var(--panel,#101827);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.v2-library-inline-preview>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.v2-library-inline-preview>header h2{margin:5px 0;color:var(--text,#f8fafc);font-size:19px}
+.v2-library-inline-preview>header p{margin:0;color:#94a3b8;font-size:12px}
+.v2-library-inline-preview>header .v2-icon-action{flex:none}
+.v2-library-inline-preview>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:#94a3b8;font-size:12px}
+.v2-library-inline-preview .v2-library-preview-video{max-height:min(62vh,680px)}
+@media(max-width:600px){.v2-library-inline-preview{padding:12px;border-radius:12px}.v2-library-inline-preview>header h2{font-size:16px}.v2-library-inline-preview>footer{align-items:flex-start;flex-direction:column}}
