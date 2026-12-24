@@ -1886,3 +1886,12 @@
 .v2-library-content.has-preview .v2-library-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .v2-library-content.has-preview .v2-library-inline-preview{flex:0 0 40%;width:40%;max-width:none}
 @media(max-width:900px){.v2-match-pages>.v2-library-page{padding:22px 14px 42px}.v2-library-content.has-preview .v2-library-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}}
+
+
+/* Prévisualisation bibliothèque : vidéo avec annotations SVG synchronisées */
+.v2-library-annotated-player{position:relative;width:100%;aspect-ratio:16/9;min-height:180px;overflow:hidden;border-radius:10px;background:#05080d}
+.v2-library-annotated-player>video{display:block;width:100%;height:100%;max-height:min(62vh,680px);aspect-ratio:16/9;object-fit:contain;background:#05080d}
+.v2-library-annotated-player>.v2-presentation-annotation-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.v2-library-annotated-player>.v2-presentation-annotation-overlay g{pointer-events:none}
+.v2-library-inline-preview .v2-presentation-pause-summary{margin:10px 0 0}
+@media(max-width:600px){.v2-library-annotated-player{min-height:150px}.v2-library-annotated-player>video{max-height:55vh}}
