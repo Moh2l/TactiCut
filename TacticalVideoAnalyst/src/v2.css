@@ -1838,3 +1838,19 @@
 .v2-library-card-actions button:disabled,.v2-library-selection button:disabled{opacity:.45;cursor:not-allowed}
 .v2-library-empty{margin-top:24px}
 @media(max-width:720px){.v2-library-page{padding:22px 14px 42px}.v2-library-filters{align-items:stretch}.v2-library-filters>label{min-width:100%;}.v2-library-selection{justify-content:flex-start;width:100%}.v2-library-card{padding-right:10px}.v2-library-card-actions .v2-action{font-size:0;gap:0}.v2-library-card-actions .v2-action svg{width:16px;height:16px}.v2-library-tabs button{padding:12px 9px;font-size:13px}}
+
+
+/* Lecteur de prévisualisation dans la bibliothèque */
+.v2-library-preview-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:rgba(2,6,14,.82);backdrop-filter:blur(8px)}
+.v2-library-preview-modal{width:min(920px,100%);max-height:calc(100vh - 48px);overflow:auto;border:1px solid var(--line,#334155);border-radius:16px;background:var(--panel,#101827);box-shadow:0 24px 80px rgba(0,0,0,.5);padding:20px}
+.v2-library-preview-modal>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.v2-library-preview-modal>header h2{margin:5px 0;color:var(--text,#f8fafc);font-size:19px}
+.v2-library-preview-modal>header p{margin:0;color:#94a3b8;font-size:12px}
+.v2-library-preview-modal>header .v2-icon-action{flex:none}
+.v2-library-preview-video{display:block;width:100%;max-height:min(65vh,620px);aspect-ratio:16/9;object-fit:contain;background:#05080d;border-radius:10px}
+.v2-library-preview-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:280px;border-radius:10px;background:#05080d;color:#cbd5e1}
+.v2-library-preview-loading .v2-spin{animation:v2-library-spin 1.2s linear infinite}
+@keyframes v2-library-spin{to{transform:rotate(360deg)}}
+.v2-library-preview-modal>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;color:#94a3b8;font-size:12px}
+.v2-library-preview-button{border-color:rgba(53,201,138,.4)!important;color:#6ee7b7!important}
+@media(max-width:600px){.v2-library-preview-backdrop{padding:10px}.v2-library-preview-modal{padding:13px;border-radius:12px}.v2-library-preview-modal>header h2{font-size:16px}.v2-library-preview-video{max-height:55vh}.v2-library-preview-loading{min-height:190px}}
