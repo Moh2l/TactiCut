@@ -1903,49 +1903,41 @@
 .v2-presentation-annotated-player>.v2-presentation-annotation-overlay{width:100%!important;height:100%!important;inset:0!important}
 
 
-/* Géométrie Présentation : le canevas conserve strictement son ratio 16:9.
-   Les parents de prévisualisation et de présentation peuvent être plus hauts ou plus larges ;
-   on limite donc la largeur du lecteur au lieu de contraindre sa hauteur. */
+/* Correctif géométrie Présentation : ne pas étirer le canevas d'annotations
+   dans la hauteur fixe du panneau de prévisualisation. */
 .v2-presentation-preview > .v2-presentation-annotated-player{
   position:relative!important;
   display:block!important;
-  box-sizing:border-box!important;
   width:100%!important;
-  max-width:444px!important;
   height:auto!important;
   min-height:0!important;
-  max-height:none!important;
+  max-height:100%!important;
   aspect-ratio:16/9!important;
   align-self:center!important;
   flex:none!important;
-  margin-inline:auto!important;
 }
 .v2-presentation-preview > .v2-presentation-annotated-player > video,
-.v2-presentation-preview > .v2-presentation-annotated-player > svg,
+.v2-presentation-preview > .v2-presentation-annotated-player > svg{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+.v2-presentation-mode-player > .v2-presentation-annotated-player{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:100%!important;
+  aspect-ratio:16/9!important;
+  align-self:center!important;
+  overflow:hidden!important;
+}
 .v2-presentation-mode-player > .v2-presentation-annotated-player > video,
 .v2-presentation-mode-player > .v2-presentation-annotated-player > svg{
   position:absolute!important;
   inset:0!important;
   width:100%!important;
   height:100%!important;
-}
-.v2-presentation-mode-player{
-  display:grid!important;
-  place-items:center!important;
-  min-width:0!important;
-  min-height:0!important;
-}
-.v2-presentation-mode-player > .v2-presentation-annotated-player{
-  position:relative!important;
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:min(100%,calc((100vh - 190px) * 1.6))!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  aspect-ratio:16/9!important;
-  align-self:center!important;
-  justify-self:center!important;
-  overflow:hidden!important;
 }
