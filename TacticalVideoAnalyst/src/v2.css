@@ -1758,3 +1758,48 @@
   text-overflow:ellipsis!important;
  }
 }
+
+
+/* Palette Analyse : conserver la barre étroite d'origine et empiler le libellé au-dessus du menu. */
+@media(min-width:901px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+  grid-template-columns:84px minmax(0,1fr) 292px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+  overflow:hidden!important;
+  min-width:0!important;
+  padding:7px 4px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  min-width:0!important;
+  gap:5px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+  grid-column:1/-1!important;
+  box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;
+  height:52px!important;min-height:52px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:center!important;
+  gap:3px!important;padding:4px 6px!important;
+  overflow:hidden!important;
+  border:1px solid #40566c!important;border-radius:7px!important;
+  background:#122337!important;
+  font-size:9px!important;line-height:1.1!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+  box-sizing:border-box!important;
+  display:block!important;
+  flex:0 0 25px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:25px!important;min-height:25px!important;
+  padding:2px 4px!important;
+  border:1px solid #526b82!important;border-radius:5px!important;
+  background:#0b1928!important;color:#f2f7fc!important;
+  font-size:9px!important;
+ }
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>button{
+  grid-column:auto!important;
+ }
+}
