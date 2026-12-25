@@ -20,8 +20,8 @@ export const createClassicSlide=(template:NonNullable<PresentationSlide['templat
   const presets={
     cover:{title:'Titre de la présentation',subtitle:'ANALYSE DU MATCH',body:'Une phrase pour présenter le sujet et le contexte.',icon:'target',layout:'cover' as const},
     section:{title:'Titre de la partie',subtitle:'PARTIE 01 · CONTEXTE',body:'Présente ici le thème de cette nouvelle partie.',icon:'flag',layout:'center' as const},
-    bullets:{title:'Points clés à retenir',subtitle:'SYNTHÈSE',body:'• Premier point à présenter\\n• Deuxième point à présenter\\n• Troisième point à présenter',icon:'activity',layout:'split' as const},
-    stats:{title:'Les chiffres clés',subtitle:'INDICATEURS DE PERFORMANCE',body:'12\\nActions positives\\n\\n78 %\\nRéussite\\n\\n5\\nSituations à corriger',icon:'trophy',layout:'center' as const},
+    bullets:{title:'Points clés à retenir',subtitle:'SYNTHÈSE',body:'• Premier point à présenter\n• Deuxième point à présenter\n• Troisième point à présenter',icon:'activity',layout:'split' as const},
+    stats:{title:'Les chiffres clés',subtitle:'INDICATEURS DE PERFORMANCE',body:'12\nActions positives\n\n78 %\nRéussite\n\n5\nSituations à corriger',icon:'trophy',layout:'center' as const},
     conclusion:{title:'Conclusion',subtitle:'À RETENIR',body:'Les enseignements principaux et les priorités de travail pour la suite.',icon:'star',layout:'cover' as const}
   };
   const palette=theme==='light'?{background:'#f3f6fa',accent:'#008db0',textColor:'#142438'}:{background:'#101d2d',accent:'#35c98a',textColor:'#f8fafc'};
