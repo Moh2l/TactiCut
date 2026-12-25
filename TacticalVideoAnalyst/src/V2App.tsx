@@ -203,7 +203,33 @@ const exportClip=(c:Clip)=>{if(c.blob){download(c.blob,safe(c.name)+'.webm');ret
    throw new Error('La vidéo de ce clip n’est pas disponible.');
   }catch(e:any){pendingClipPlayback.current=null;notify('Lecture impossible : '+(e?.message||'erreur inconnue'))}
  };
- const removeClip=(id:string)=>{const clip=clips.find(c=>c.id===id);setClips(v=>v.filter(c=>c.id!==id));if(user&&supabase){void supabase.from('tva_clips').delete().eq('id',id);if(clip?.storagePath)void supabase.storage.from('tva-clips').remove([clip.storagePath])}if(editorClipId===id)setEditorClipId(null)};
+ const removeClip=async(id:string)=>{
+  const clip=clips.find(c=>c.id===id);
+  if(!clip)return;
+  // Retirer aussi le clip du cache local avant le prochain rechargement :
+  // la synchronisation initiale migre les clips locaux absents du cloud.
+  let previousLocal:string|null=null;
+  try{
+   previousLocal=localStorage.getItem('tva-v2-clips');
+   const local=JSON.parse(previousLocal||'[]');
+   localStorage.setItem('tva-v2-clips',JSON.stringify(local.filter((c:any)=>c.id!==id)));
+  }catch{}
+  if(user&&supabase){
+   const {error}=await supabase.from('tva_clips').delete().eq('id',id).eq('user_id',user.id);
+   if(error){
+    if(previousLocal!==null)try{localStorage.setItem('tva-v2-clips',previousLocal)}catch{}
+    notify('Suppression impossible : '+error.message);
+    return;
+   }
+   if(clip.storagePath){
+    const {error:storageError}=await supabase.storage.from('tva-clips').remove([clip.storagePath]);
+    if(storageError)notify('Clip supprimé de la bibliothèque, mais le fichier serveur n’a pas pu être effacé : '+storageError.message);
+   }
+  }
+  setClips(v=>v.filter(c=>c.id!==id));
+  if(editorClipId===id)setEditorClipId(null);
+  notify('Clip supprimé.');
+ };
  const activeClip=clips.find(c=>c.id===editorClipId)||null; const selectedAnnotation=activeClip?.annotations?.find(a=>a.id===selectedAnnotationId)||null;
  const openClipEdit=(c:Clip)=>{setClipEditId(c.id);setClipEditStart(toTimestamp(c.start));setClipEditEnd(toTimestamp(c.end))};
  const saveClipEdit=async()=>{const c=clips.find(x=>x.id===clipEditId);const start=fromTimestamp(clipEditStart),end=fromTimestamp(clipEditEnd);if(!c)return;if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start){notify('Format attendu : HH:MM:SS. Vérifie aussi que la fin est après le début.');return}if(duration>0&&end>duration){notify('La fin du clip dépasse la durée de la vidéo.');return}const updated={...c,start,end,blob:c.source==='live'?c.blob:undefined,url:c.source==='live'?c.url:undefined,storagePath:undefined,status:'Modifications à envoyer'};try{if(c.storagePath&&supabase)await supabase.storage.from('tva-clips').remove([c.storagePath]);await saveClipMetadata(updated,true);setClips(old=>old.map(x=>x.id===c.id?updated:x));notify('Séquence modifiée. Pense à la renvoyer sur le serveur.');setClipEditId(null)}catch(e:any){notify('Erreur de sauvegarde : '+e.message)}};
