@@ -24,7 +24,7 @@ export const createClassicSlide=(template:NonNullable<PresentationSlide['templat
     stats:{title:'Les chiffres clés',subtitle:'INDICATEURS DE PERFORMANCE',body:'12\nActions positives\n\n78 %\nRéussite\n\n5\nSituations à corriger',icon:'trophy',layout:'center' as const},
     conclusion:{title:'Conclusion',subtitle:'À RETENIR',body:'Les enseignements principaux et les priorités de travail pour la suite.',icon:'star',layout:'cover' as const}
   };
-  const palette=theme==='light'?{background:'#f3f6fa',accent:'#008db0',textColor:'#142438'}:{background:'#101d2d',accent:'#35c98a',textColor:'#f8fafc'};
+  const palette=theme==='light'?{background:'#f3f6fa',accent:'#008db0',textColor:'#142438'}:{background:'#101d2d',accent:'#008db0',textColor:'#f8fafc'};
   return {id:'slide-'+Math.random().toString(36).slice(2,10),type:'classic',template,...palette,...presets[template]};
 };
 
