@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ArrowRight, Spline, Minus, Pencil, Square, Circle, Hexagon, ScanEye, Crosshair, Sun, Undo2, Cone, Flashlight, Waypoints } from 'lucide-react';
 import { PresentationSlideCanvas, type PresentationSlide } from './PresentationSlide';
 
-type ClipItem = { id:string; name:string; start:number; end:number; storagePath?:string; type?:'video'|'classic'; title?:string; subtitle?:string; body?:string; image?:string; background?:string; accent?:string; textColor?:string; icon?:string; layout?:'center'|'split'|'cover' };
+type ClipItem = { id:string; name:string; start:number; end:number; storagePath?:string; type?:'video'|'classic'; clipId?:string; title?:string; subtitle?:string; body?:string; image?:string; background?:string; accent?:string; textColor?:string; icon?:string; layout?:'center'|'split'|'cover' };
 type Mark = { id:string; tool:string; points:{x:number;y:number}[]; color:string; width:number; opacity:number; dashed?:boolean };
 type Session = { id:string; pin:string; user_id:string; match_id:string; title:string; clips:ClipItem[]; current_index:number; position_sec:number; playback_rate:number; is_playing:boolean; annotations:Mark[]; controller_connected:boolean; expires_at:string };
 type Props = { supabase:SupabaseClient; userId:string; matchId:string; title:string; clips:ClipItem[]; loadClipUrl:(clip:ClipItem)=>Promise<string>; onClose:()=>void };
