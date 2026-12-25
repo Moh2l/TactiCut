@@ -38,7 +38,7 @@ export default function LivePresentation({supabase,userId,matchId,title,clips,lo
  const moveDraw=(e:ReactPointerEvent<SVGSVGElement>)=>{if(!draft)return;const p=point(e);setDraft({...draft,points:tool==='pencil'||tool==='polygon'?[...draft.points,p]:[draft.points[0],p]})};
  const endDraw=async()=>{if(!draft||!session)return;const final={...draft};setDraft(null);await command({annotations:[...(session.annotations||[]),final]})};
  const remove=async()=>{if(session)await command({annotations:[]})};
- const finish=async()=>{if(session){if(view==='host')await supabase.from('tva_live_presentations').delete().eq('id',session.id).eq('user_id',userId);else await update({is_playing:false})}channel.current?.unsubscribe();onClose()};
+ const finish=async()=>{if(session){if(view==='host')await supabase.from('tva_live_presentations').delete().eq('id',session.id).eq('user_id',userId);else await update({is_playing:false,controller_connected:false})}channel.current?.unsubscribe();onClose()};
  const shell:CSSProperties={position:'fixed',inset:0,zIndex:30000,background:'#080d17',color:'#f8fafc',fontFamily:'Inter,system-ui,sans-serif',overflow:'auto'};
  const videoBox:CSSProperties={position:'relative',width:'100%',aspectRatio:'16/9',background:'#000',overflow:'hidden',borderRadius:12};
  return <div style={shell}>
