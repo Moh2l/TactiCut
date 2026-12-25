@@ -1999,3 +1999,12 @@
 .v2-presentation-template-card strong{font-size:12px}.v2-presentation-template-card small{font-size:10px;color:#91a2b8}
 .v2-presentation-template-mini{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;aspect-ratio:16/9;padding:12px;border-radius:6px;background:#17283a;color:#f8fafc;overflow:hidden}.v2-presentation-template-mini b{font-size:9px;letter-spacing:.08em;color:#35c98a}.v2-presentation-template-mini i{display:block;width:75%;height:3px;border-radius:4px;background:currentColor;opacity:.5}.v2-presentation-template-mini i:nth-child(3){width:56%}.v2-presentation-template-mini i:nth-child(4){width:66%}
 .v2-presentation-template-card.template-bullets .v2-presentation-template-mini{background:#f3f6fa;color:#142438}.v2-presentation-template-card.template-bullets .v2-presentation-template-mini b{color:#008db0}.v2-presentation-template-card.template-section .v2-presentation-template-mini{background:#10283b}.v2-presentation-template-card.template-stats .v2-presentation-template-mini{background:#101d2d}.v2-presentation-template-card.template-conclusion .v2-presentation-template-mini{background:#17243a}.v2-slide-footer{display:none!important}
+
+/* Ajout de diapositives via le bouton Ajouter et thème global */
+.v2-presentation-add-wrap{position:relative;display:inline-flex;align-items:center}
+.v2-presentation-add-menu{position:absolute;z-index:30;top:calc(100% + 7px);right:0;width:220px;max-width:min(82vw,260px);padding:6px;border:1px solid #34445a;border-radius:10px;background:#111e2e;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:3px}
+.v2-presentation-add-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:#eaf1f8;text-align:left;cursor:pointer}
+.v2-presentation-add-menu button:hover{background:rgba(53,201,138,.12)}
+.v2-presentation-add-menu b{font-size:12px}.v2-presentation-add-menu small{font-size:10px;color:#91a2b8}
+.v2-presentation-theme-setting{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--v2-muted,#91a2b8)}
+.v2-presentation-theme-setting select{min-width:100px;padding:7px 9px;border:1px solid var(--v2-border,#334155);border-radius:7px;background:var(--v2-panel,#111e2e);color:inherit}
