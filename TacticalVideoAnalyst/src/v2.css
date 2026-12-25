@@ -1945,14 +1945,14 @@
 /* Studio de diapositives classiques et déroulé mixte */
 .v2-presentation-deck-list{display:flex;flex-direction:column;gap:6px;padding:8px 0 16px;border-bottom:1px solid var(--v2-border,#263548);margin-bottom:14px}
 .v2-presentation-deck-list article{display:flex;align-items:center;gap:5px;padding:6px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025)}
-.v2-presentation-deck-list article.active{border-color:#35c98a;background:rgba(53,201,138,.09)}
+.v2-presentation-deck-list article.active{border-color:#008db0;background:rgba(0,141,176,.12);box-shadow:0 0 0 1px rgba(0,141,176,.16)}
 .v2-presentation-deck-select{display:flex;align-items:center;gap:9px;min-width:0;flex:1;text-align:left;background:none;border:0;color:inherit;padding:5px;cursor:pointer}
 .v2-presentation-deck-select>span:last-child{display:flex;flex-direction:column;min-width:0;gap:3px}
 .v2-presentation-deck-select b,.v2-presentation-deck-select small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v2-presentation-deck-select b{font-size:12px}
 .v2-presentation-deck-select small{font-size:10px;color:#8da0b5}
 .v2-presentation-deck-number{display:grid;place-items:center;flex:0 0 23px;height:23px;border-radius:6px;background:#1e3044;color:#cbd5e1;font-size:11px;font-weight:800}
-.v2-presentation-deck-type{display:grid;place-items:center;color:#35c98a}
+.v2-presentation-deck-type{display:grid;place-items:center;color:#008db0}
 .v2-presentation-deck-list article>div{display:flex;gap:2px}
 .v2-presentation-deck-list article>div button{width:25px;height:27px;border:0;border-radius:6px;background:#1b2b3d;color:#dbe5ef;cursor:pointer}
 .v2-presentation-deck-list article>div button:disabled{opacity:.3;cursor:default}
@@ -1995,9 +1995,9 @@
 .v2-presentation-template-panel{margin:0 0 16px;padding:16px;border:1px solid var(--v2-border,#263548);border-radius:12px;background:rgba(255,255,255,.025)}
 .v2-presentation-template-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.v2-presentation-template-heading b{font-size:14px}.v2-presentation-template-heading span{font-size:11px;color:#8da0b5}
 .v2-presentation-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.v2-presentation-template-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:9px;text-align:left;border:1px solid #334155;border-radius:10px;background:#101b2a;color:#e5edf6;cursor:pointer;transition:border-color .15s,transform .15s}.v2-presentation-template-card:hover{border-color:#35c98a;transform:translateY(-2px)}
+.v2-presentation-template-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:9px;text-align:left;border:1px solid #334155;border-radius:10px;background:#101b2a;color:#e5edf6;cursor:pointer;transition:border-color .15s,transform .15s}.v2-presentation-template-card:hover{border-color:#008db0;transform:translateY(-2px)}
 .v2-presentation-template-card strong{font-size:12px}.v2-presentation-template-card small{font-size:10px;color:#91a2b8}
-.v2-presentation-template-mini{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;aspect-ratio:16/9;padding:12px;border-radius:6px;background:#17283a;color:#f8fafc;overflow:hidden}.v2-presentation-template-mini b{font-size:9px;letter-spacing:.08em;color:#35c98a}.v2-presentation-template-mini i{display:block;width:75%;height:3px;border-radius:4px;background:currentColor;opacity:.5}.v2-presentation-template-mini i:nth-child(3){width:56%}.v2-presentation-template-mini i:nth-child(4){width:66%}
+.v2-presentation-template-mini{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;aspect-ratio:16/9;padding:12px;border-radius:6px;background:#17283a;color:#f8fafc;overflow:hidden}.v2-presentation-template-mini b{font-size:9px;letter-spacing:.08em;color:#008db0}.v2-presentation-template-mini i{display:block;width:75%;height:3px;border-radius:4px;background:currentColor;opacity:.5}.v2-presentation-template-mini i:nth-child(3){width:56%}.v2-presentation-template-mini i:nth-child(4){width:66%}
 .v2-presentation-template-card.template-bullets .v2-presentation-template-mini{background:#f3f6fa;color:#142438}.v2-presentation-template-card.template-bullets .v2-presentation-template-mini b{color:#008db0}.v2-presentation-template-card.template-section .v2-presentation-template-mini{background:#10283b}.v2-presentation-template-card.template-stats .v2-presentation-template-mini{background:#101d2d}.v2-presentation-template-card.template-conclusion .v2-presentation-template-mini{background:#17243a}.v2-slide-footer{display:none!important}
 
 /* Ajout de diapositives via le bouton Ajouter et thème global */
