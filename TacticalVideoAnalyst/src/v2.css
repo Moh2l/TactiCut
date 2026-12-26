@@ -2034,3 +2034,10 @@
  .v2-presentation-global-nav button{min-width:0!important;flex:1!important;min-height:42px!important}
  .v2-presentation-global-nav span{min-width:44px!important}
 }
+
+/* YouTube fallback for clips whose generated MP4 is missing from Storage. */
+.v2-analysis-stage{position:relative}
+.v2-analysis-youtube{position:absolute;inset:0;overflow:hidden;background:#000}
+.v2-analysis-youtube .v2-youtube{position:absolute;inset:0}
+.v2-analysis-youtube iframe{width:100%;height:100%;border:0}
+.v2-library-annotated-player iframe.v2-library-preview-video{display:block;width:100%;height:100%;min-height:220px;max-height:calc(100vh - 230px);border:0;background:#000}
