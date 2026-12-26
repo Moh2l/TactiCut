@@ -2055,3 +2055,11 @@
 .v2-presentation-preview>.v2-presentation-annotated-player,.v2-presentation-preview>.v2-presentation-preview-player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important}
 .v2-presentation-preview-player .v2-youtube,.v2-presentation-mode-youtube .v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 @media(max-width:760px){.v2-presentation-mode-player{width:100%!important;max-height:none!important}.v2-presentation-mode-body{align-items:stretch!important}}
+
+/* Application-wide 16:9 working canvas for analysis and presentation video surfaces. */
+.v2-analysis-stage{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
+.v2-analysis-stage>video,.v2-analysis-stage>.v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;}
+.v2-presentation-mode-body{grid-template-rows:minmax(0,1fr)!important;}
+.v2-presentation-mode-player>.v2-presentation-mode-youtube iframe{display:block!important;}
+.v2-presentation-preview-player,.v2-presentation-preview-player .v2-youtube{aspect-ratio:16/9!important;}
+.v2-slide-canvas{aspect-ratio:16/9!important;}
