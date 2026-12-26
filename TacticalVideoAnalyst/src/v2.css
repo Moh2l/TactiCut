@@ -2063,3 +2063,14 @@
 .v2-presentation-mode-player>.v2-presentation-mode-youtube iframe{display:block!important;}
 .v2-presentation-preview-player,.v2-presentation-preview-player .v2-youtube{aspect-ratio:16/9!important;}
 .v2-slide-canvas{aspect-ratio:16/9!important;}
+
+
+/* Strict 16:9 viewport: the player itself, not only its inner video, owns the ratio. */
+.v2-presentation-mode-body{align-items:center!important;grid-template-rows:minmax(0,1fr)!important;}
+.v2-presentation-mode-player{display:block!important;position:relative!important;align-self:center!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:100%!important;min-height:0!important;overflow:hidden!important;background:#000!important;}
+.v2-presentation-mode-player>.v2-analysis-stage,.v2-presentation-mode-player>.v2-presentation-mode-youtube{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:16/9!important;}
+.v2-presentation-mode-player video,.v2-presentation-mode-player iframe,.v2-presentation-mode-player .v2-youtube{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}
+.v2-presentation-mode-player .v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;}
+.v2-presentation-annotated-player{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
+.v2-presentation-preview{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
+@media(max-width:900px){.v2-presentation-mode-body{align-items:center!important}.v2-presentation-mode-player{width:100%!important;height:auto!important;max-height:100%!important}}
