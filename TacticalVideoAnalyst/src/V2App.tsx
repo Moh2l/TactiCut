@@ -298,8 +298,8 @@ const exportClip=(c:Clip)=>{if(c.blob){download(c.blob,safe(c.name)+'.webm');ret
  const removePresentationImage=(id:string)=>{const images={...presentationSlideImages};delete images[id];setPresentationSlideImages(images);try{localStorage.setItem('tacticut-presentation-content-'+activeMatchId,JSON.stringify({titles:presentationSlideTitles,texts:presentationSlideTexts,images,fontSizes:presentationSlideFontSizes,alignments:presentationSlideAlignments,backgrounds:presentationSlideBackgrounds,theme:presentationTheme}))}catch{}};
 
 
- const exportPresentationVideo=async()=>{
-   const clip=presentationClips[presentIndex];if(!clip)return;setExportingPresentation(true);
+ const exportPresentationVideo=async(targetClip?:Clip)=>{
+   const clip=targetClip||presentationClips[presentIndex];if(!clip)return;setExportingPresentation(true);
    let url:string|undefined,media:MediaStream|undefined,recorder:MediaRecorder|undefined;
    try{
     const blob=await loadServerClipMedia(clip);url=URL.createObjectURL(blob);
