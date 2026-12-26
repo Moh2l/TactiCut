@@ -200,7 +200,7 @@ const exportClip=(c:Clip)=>{if(c.blob){download(c.blob,safe(c.name)+'.webm');ret
   try{
    // YouTube clips are timecodes on the original match: always reopen the YouTube player.
    // Do not download their optional server-side capture and accidentally switch to a blank file player.
-   if(c.source==='youtube'){
+   if(c.source==='youtube'&&!c.storagePath&&!c.blob&&!c.url){
     const id=c.youtubeId||activeMatch?.youtubeId||matches.find(m=>m.id===(c.matchId||activeMatchId))?.youtubeId;
     if(!id)throw new Error('Lien YouTube du match introuvable.');
     pendingClipPlayback.current={start:c.start,end:c.end,standalone:false};
