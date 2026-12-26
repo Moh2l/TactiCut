@@ -4,6 +4,7 @@ export type PresentationSlide = {
   id:string;
   type:'video'|'classic';
   clipId?:string;
+  edited?:boolean;
   title:string;
   subtitle:string;
   body:string;
