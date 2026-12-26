@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ArrowRight, Spline, Minus, Pencil, Square, Circle, Hexagon, ScanEye, Crosshair, Sun, Undo2, Cone, Flashlight, Waypoints } from 'lucide-react';
 import { PresentationSlideCanvas, type PresentationSlide } from './PresentationSlide';
 
-type ClipItem = { id:string; name:string; start:number; end:number; storagePath?:string; source?:'file'|'youtube'; youtubeId?:string; youtubeUrl?:string; type?:'video'|'classic'; clipId?:string; title?:string; subtitle?:string; body?:string; image?:string; background?:string; accent?:string; textColor?:string; icon?:string; layout?:'center'|'split'|'cover' };
+type ClipItem = { id:string; name:string; start:number; end:number; storagePath?:string; source?:'file'|'live'|'youtube'; youtubeId?:string; youtubeUrl?:string; type?:'video'|'classic'; clipId?:string; title?:string; subtitle?:string; body?:string; image?:string; background?:string; accent?:string; textColor?:string; icon?:string; layout?:'center'|'split'|'cover' };
 type Mark = { id:string; tool:string; points:{x:number;y:number}[]; color:string; width:number; opacity:number; dashed?:boolean };
 type Session = { id:string; pin:string; user_id:string; match_id:string; title:string; clips:ClipItem[]; current_index:number; position_sec:number; playback_rate:number; is_playing:boolean; annotations:Mark[]; controller_connected:boolean; expires_at:string };
 type Props = { supabase:SupabaseClient; userId:string; matchId:string; title:string; clips:ClipItem[]; loadClipUrl:(clip:ClipItem)=>Promise<string>; onClose:()=>void };
@@ -29,7 +29,7 @@ function ToolIcon({tool}:{tool:string}) {
 const toolLabels:Record<string,string>={arrow:'Flèche',curvedArrow:'Flèche courbe',line:'Trait droit',pencil:'Crayon',zone:'Rectangle',circle:'Cercle',polygon:'Zone libre',connectedCircle:'Point relié',visionCone:'Cône de vision',focus:'Focus',spotlight:'Spotlight'};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
-const youtubeIdOf=(clip?:ClipItem)=>clip?.youtubeId||clip?.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube(?:-nocookie)?\\.com\\/(?:embed\\/|shorts\\/|live\\/|watch\\?.*v=))([\\w-]{11})/)?.[1]||'';
+const youtubeIdOf=(clip?:ClipItem)=>clip?.youtubeId||clip?.youtubeUrl?.match(/[A-Za-z0-9_-]{11}/)?.[0]||'';
 const isYoutubeClip=(clip?:ClipItem)=>!!clip&&(clip.source==='youtube'||!!youtubeIdOf(clip));
 let youtubeApiPromise:Promise<void>|null=null;
 function ensureYouTubeApi():Promise<void>{const w=window as any;if(w.YT?.Player)return Promise.resolve();if(!youtubeApiPromise)youtubeApiPromise=new Promise(resolve=>{const previous=w.onYouTubeIframeAPIReady;w.onYouTubeIframeAPIReady=()=>{if(typeof previous==='function')previous();resolve()};if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.appendChild(script)}});return youtubeApiPromise}
