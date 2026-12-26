@@ -251,6 +251,8 @@ const exportClip=(c:Clip)=>{if(c.blob){download(c.blob,safe(c.name)+'.webm');ret
     for(const liveSession of sessions||[]){const before=liveSession.clips||[];const after=before.filter((item:any)=>item.id!==id);if(after.length!==before.length)await supabase.from('tva_live_presentations').update({clips:after,current_index:Math.max(0,Math.min(liveSession.current_index,after.length-1)),position_sec:0,is_playing:false,annotations:[]}).eq('id',liveSession.id).eq('user_id',user.id)}
    }
   }
+  deleteClipBlob(id);
+  if(clip.matchId){try{const key='tacticut-presentation-deck-'+clip.matchId;const deck=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify(deck.filter((slide:any)=>slide.clipId!==id)))}catch{}setPresentationDeck(v=>v.filter(slide=>slide.clipId!==id));setPresentationClipIds(v=>v.filter(clipId=>clipId!==id))}
   setClips(v=>v.filter(c=>c.id!==id));
   if(editorClipId===id)setEditorClipId(null);
   notify('Clip supprimé.');
