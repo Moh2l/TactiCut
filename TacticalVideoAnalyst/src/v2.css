@@ -1898,7 +1898,7 @@
 
 
 /* Le lecteur Présentation reprend exactement le ratio du canevas d’Analyse. */
-.v2-presentation-annotated-player{position:relative!important;width:100%!important;height:auto!important;max-height:100%!important;min-height:0!important;aspect-ratio:16/9!important;overflow:hidden!important}
+.v2-presentation-annotated-player{position:relative!important;width:100%!important;height:auto!important;max-height:100%!important;min-height:0!important;aspect-ratio:var(--presentation-video-aspect,16/9)!important;overflow:hidden!important}
 .v2-presentation-annotated-player>video{width:100%!important;height:100%!important;object-fit:contain!important}
 .v2-presentation-annotated-player>.v2-presentation-annotation-overlay{width:100%!important;height:100%!important;inset:0!important}
 
@@ -1912,7 +1912,7 @@
   height:auto!important;
   min-height:0!important;
   max-height:100%!important;
-  aspect-ratio:16/9!important;
+  aspect-ratio:var(--presentation-video-aspect,16/9)!important;
   align-self:center!important;
   flex:none!important;
 }
@@ -1930,7 +1930,7 @@
   height:auto!important;
   min-height:0!important;
   max-height:100%!important;
-  aspect-ratio:16/9!important;
+  aspect-ratio:var(--presentation-video-aspect,16/9)!important;
   align-self:center!important;
   overflow:hidden!important;
 }
