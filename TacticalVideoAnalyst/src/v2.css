@@ -2074,3 +2074,8 @@
 .v2-presentation-annotated-player{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
 .v2-presentation-preview{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
 @media(max-width:900px){.v2-presentation-mode-body{align-items:center!important}.v2-presentation-mode-player{width:100%!important;height:auto!important;max-height:100%!important}}
+
+/* Final 16:9 overrides also win over legacy per-video-aspect rules. */
+.v2-presentation-preview > .v2-presentation-annotated-player,.v2-presentation-mode-player > .v2-presentation-annotated-player{aspect-ratio:16/9!important;width:100%!important;height:auto!important;min-height:0!important;}
+.v2-presentation-preview > .v2-presentation-annotated-player > video,.v2-presentation-mode-player > .v2-presentation-annotated-player > video{width:100%!important;height:100%!important;object-fit:contain!important;}
+.v2-presentation-preview > .v2-presentation-annotated-player > .v2-presentation-annotation-overlay,.v2-presentation-mode-player > .v2-presentation-annotated-player > .v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
