@@ -2079,3 +2079,11 @@
 .v2-presentation-preview > .v2-presentation-annotated-player,.v2-presentation-mode-player > .v2-presentation-annotated-player{aspect-ratio:16/9!important;width:100%!important;height:auto!important;min-height:0!important;}
 .v2-presentation-preview > .v2-presentation-annotated-player > video,.v2-presentation-mode-player > .v2-presentation-annotated-player > video{width:100%!important;height:100%!important;object-fit:contain!important;}
 .v2-presentation-preview > .v2-presentation-annotated-player > .v2-presentation-annotation-overlay,.v2-presentation-mode-player > .v2-presentation-annotated-player > .v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+
+/* Presentation YouTube preview uses the same 16:9 annotation layer as file previews. */
+.v2-presentation-preview-player{position:relative!important;aspect-ratio:16/9!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;background:#000!important;}
+.v2-presentation-preview-player>.v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.v2-presentation-preview-player>.v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;}
+.v2-presentation-mode-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important;overflow:hidden!important;}
+.v2-presentation-mode-youtube>.v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.v2-presentation-mode-youtube>.v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;}
