@@ -2475,3 +2475,32 @@
     aspect-ratio:16/9!important;
   }
 }
+
+
+/* Correction poignée timeline : grille cohérente avec le redimensionnement vertical.
+   La séparation de largeur des clips est supprimée (panneau à largeur fixe). */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-rows:minmax(360px,1fr) minmax(160px,var(--analysis-timeline-height,270px))!important;
+    min-height:528px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{
+    display:none!important;
+    pointer-events:none!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:108px!important;
+    right:var(--analysis-clips-width,292px)!important;
+    bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
+    height:18px!important;
+    z-index:1000!important;
+    cursor:row-resize!important;
+    touch-action:none!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline:after{
+    top:8px!important;
+    left:12px!important;
+    right:12px!important;
+    height:2px!important;
+  }
+}
