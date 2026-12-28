@@ -2619,3 +2619,33 @@
     z-index:1000!important;
   }
 }
+
+
+/* Fix ciblé : le panneau Mes clips reste strictement dans la ligne haute.
+   La timeline passe au-dessus dans sa propre ligne, sans recouvrement. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-column:3 / 4!important;
+    grid-row:1 / 2!important;
+    position:relative!important;
+    inset:auto!important;
+    align-self:stretch!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    z-index:1!important;
+  }
+
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-column:2 / 4!important;
+    grid-row:2 / 3!important;
+    position:relative!important;
+    z-index:10!important;
+    align-self:stretch!important;
+    margin:0!important;
+  }
+
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    z-index:20!important;
+  }
+}
