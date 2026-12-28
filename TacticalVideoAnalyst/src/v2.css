@@ -2541,3 +2541,81 @@
     bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
   }
 }
+
+
+/* Correction stricte de la géométrie Analyse.
+   Le rail d'outils reste sur toute la hauteur de la grille, au premier plan.
+   Le lecteur et la liste de clips occupent ensemble toute la ligne supérieure. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-columns:108px minmax(0,1fr) var(--analysis-clips-width,292px)!important;
+    grid-template-rows:minmax(360px,1fr) minmax(160px,var(--analysis-timeline-height,270px))!important;
+    row-gap:0!important;
+    column-gap:3px!important;
+    overflow:visible!important;
+  }
+
+  /* Rail fixe : il traverse aussi la ligne de timeline, ne se fait jamais
+     recouvrir par le lecteur, les clips, la poignée ou la timeline. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-column:1!important;
+    grid-row:1/3!important;
+    position:relative!important;
+    z-index:3000!important;
+    isolation:isolate!important;
+    align-self:stretch!important;
+    height:100%!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain!important;
+    pointer-events:auto!important;
+  }
+
+  /* La liste de clips est exactement aussi haute que la zone vidéo. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-column:3!important;
+    grid-row:1!important;
+    align-self:stretch!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+
+  /* Le lecteur utilise toute la hauteur supérieure en 16:9.
+     Sa largeur reste limitée par la colonne centrale. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-column:2!important;
+    grid-row:1!important;
+    height:100%!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    aspect-ratio:16/9!important;
+    justify-self:center!important;
+    align-self:stretch!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+
+  /* Aucun espace entre la fin du lecteur et le début de la timeline. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-column:2/4!important;
+    grid-row:2!important;
+    align-self:stretch!important;
+    margin:0!important;
+    min-height:0!important;
+  }
+
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:108px!important;
+    right:var(--analysis-clips-width,292px)!important;
+    bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
+    z-index:1000!important;
+  }
+}
