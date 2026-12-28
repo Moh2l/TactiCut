@@ -2126,3 +2126,130 @@
   min-height:0!important;max-height:none!important;
  }
 }
+
+
+/* TactiCUT — cadre vidéo unique 16:9 dans Analyse, Bibliothèque et Présentation.
+   Le cadre est dimensionné par la hauteur disponible, sans jamais étirer le média. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    display:grid!important;
+    grid-template-columns:52px minmax(0,1fr) var(--analysis-clips-width,292px)!important;
+    grid-template-rows:minmax(0,1fr) var(--analysis-timeline-height,270px)!important;
+    gap:6px!important;
+    position:relative!important;
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-editor{display:contents!important}
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-column:1!important;grid-row:1!important;
+    min-height:0!important;max-height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-column:2!important;grid-row:1!important;
+    box-sizing:border-box!important;
+    width:auto!important;height:100%!important;
+    max-width:100%!important;max-height:100%!important;
+    min-width:0!important;min-height:0!important;
+    aspect-ratio:16/9!important;
+    align-self:center!important;justify-self:center!important;
+    position:relative!important;overflow:hidden!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>video,
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-analysis-youtube{
+    position:absolute!important;inset:0!important;
+    display:block!important;width:100%!important;height:100%!important;
+    object-fit:contain!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-annotation-overlay{
+    position:absolute!important;inset:0!important;
+    display:block!important;width:100%!important;height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-column:2/4!important;grid-row:2!important;
+    min-width:0!important;min-height:0!important;height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-column:3!important;grid-row:1!important;
+    min-width:0!important;width:auto!important;height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize{
+    z-index:100!important;display:block!important;pointer-events:auto!important;
+    touch-action:none!important;user-select:none!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{
+    top:0!important;bottom:calc(var(--analysis-timeline-height,270px) + 6px)!important;
+    right:calc(var(--analysis-clips-width,292px) - 6px)!important;
+    width:14px!important;cursor:col-resize!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips:after{
+    top:12px!important;bottom:12px!important;left:6px!important;width:2px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:52px!important;right:var(--analysis-clips-width,292px)!important;
+    bottom:calc(var(--analysis-timeline-height,270px) - 7px)!important;
+    height:14px!important;cursor:row-resize!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline:after{
+    left:12px!important;right:12px!important;top:6px!important;height:2px!important;
+  }
+}
+@media(max-width:900px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    width:100%!important;height:auto!important;aspect-ratio:16/9!important;
+    min-height:0!important;max-height:none!important;
+  }
+}
+
+/* Mode Présentation : le conteneur vidéo complet, pas seulement la vidéo, est strictement 16:9. */
+.v2-presentation-mode-body{
+  align-items:center!important;
+  min-width:0!important;
+}
+.v2-presentation-mode-player{
+  position:relative!important;display:block!important;
+  width:min(100%,calc((100dvh - 190px)*1.7777778))!important;
+  height:auto!important;max-height:calc(100dvh - 190px)!important;
+  min-height:0!important;aspect-ratio:16/9!important;
+  flex:none!important;align-self:center!important;
+  overflow:hidden!important;background:#000!important;
+}
+.v2-presentation-mode-player>.v2-analysis-stage,
+.v2-presentation-mode-player>.v2-presentation-mode-youtube{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;
+}
+.v2-presentation-mode-player>.v2-analysis-stage>video,
+.v2-presentation-mode-player>.v2-presentation-mode-youtube iframe,
+.v2-presentation-mode-player>.v2-presentation-mode-youtube .v2-youtube{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+.v2-presentation-mode-player .v2-presentation-annotation-overlay{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  aspect-ratio:16/9!important;pointer-events:none!important;
+}
+.v2-presentation-preview,
+.v2-presentation-preview-player,
+.v2-presentation-annotated-player{
+  box-sizing:border-box!important;aspect-ratio:16/9!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:hidden!important;
+}
+.v2-presentation-preview-player,
+.v2-presentation-annotated-player{position:relative!important;width:100%!important;}
+.v2-presentation-preview-player>video,
+.v2-presentation-annotated-player>video,
+.v2-presentation-preview-player>iframe,
+.v2-presentation-annotated-player>iframe{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;
+}
+.v2-presentation-preview-player>.v2-presentation-annotation-overlay,
+.v2-presentation-annotated-player>.v2-presentation-annotation-overlay{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
