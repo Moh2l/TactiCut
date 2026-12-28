@@ -1898,7 +1898,7 @@
 
 
 /* Le lecteur Présentation reprend exactement le ratio du canevas d’Analyse. */
-.v2-presentation-annotated-player{position:relative!important;width:100%!important;height:auto!important;max-height:100%!important;min-height:0!important;aspect-ratio:16/9!important;overflow:hidden!important}
+.v2-presentation-annotated-player{position:relative!important;width:100%!important;height:auto!important;max-height:100%!important;min-height:0!important;aspect-ratio:var(--presentation-video-aspect,16/9)!important;overflow:hidden!important}
 .v2-presentation-annotated-player>video{width:100%!important;height:100%!important;object-fit:contain!important}
 .v2-presentation-annotated-player>.v2-presentation-annotation-overlay{width:100%!important;height:100%!important;inset:0!important}
 
@@ -1912,7 +1912,7 @@
   height:auto!important;
   min-height:0!important;
   max-height:100%!important;
-  aspect-ratio:16/9!important;
+  aspect-ratio:var(--presentation-video-aspect,16/9)!important;
   align-self:center!important;
   flex:none!important;
 }
@@ -1930,7 +1930,7 @@
   height:auto!important;
   min-height:0!important;
   max-height:100%!important;
-  aspect-ratio:16/9!important;
+  aspect-ratio:var(--presentation-video-aspect,16/9)!important;
   align-self:center!important;
   overflow:hidden!important;
 }
@@ -2033,4 +2033,632 @@
  .v2-presentation-global-nav{justify-content:space-between!important;gap:8px!important;padding-left:12px!important;padding-right:12px!important}
  .v2-presentation-global-nav button{min-width:0!important;flex:1!important;min-height:42px!important}
  .v2-presentation-global-nav span{min-width:44px!important}
+}
+
+/* YouTube fallback for clips whose generated MP4 is missing from Storage. */
+.v2-analysis-stage{position:relative}
+.v2-analysis-youtube{position:absolute;inset:0;overflow:hidden;background:#000}
+.v2-analysis-youtube .v2-youtube{position:absolute;inset:0}
+.v2-analysis-youtube iframe{width:100%;height:100%;border:0}
+.v2-library-annotated-player iframe.v2-library-preview-video{display:block;width:100%;height:100%;min-height:220px;max-height:calc(100vh - 230px);border:0;background:#000}
+
+
+/* Unified 16:9 presentation frame: video, canvas and annotation overlay share one stage. */
+.v2-presentation-mode-body{align-items:center!important;min-height:0!important}
+.v2-presentation-mode-player{width:100%!important;height:auto!important;aspect-ratio:16/9!important;align-self:center!important;min-height:0!important;max-height:100%!important;display:block!important;position:relative!important}
+.v2-presentation-mode-player>.v2-analysis-stage,.v2-presentation-mode-player>.v2-presentation-mode-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important}
+.v2-presentation-mode-player video,.v2-presentation-mode-player iframe,.v2-presentation-mode-player .v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.v2-presentation-annotated-player{width:100%!important;height:auto!important;aspect-ratio:16/9!important;min-height:0!important;max-height:none!important;position:relative!important;overflow:hidden!important;background:#000!important}
+.v2-presentation-annotated-player>video,.v2-presentation-annotated-player>iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important}
+.v2-presentation-preview{height:auto!important;aspect-ratio:16/9!important;width:100%!important;position:relative!important;display:block!important;overflow:hidden!important}
+.v2-presentation-preview>.v2-presentation-annotated-player,.v2-presentation-preview>.v2-presentation-preview-player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important}
+.v2-presentation-preview-player .v2-youtube,.v2-presentation-mode-youtube .v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+@media(max-width:760px){.v2-presentation-mode-player{width:100%!important;max-height:none!important}.v2-presentation-mode-body{align-items:stretch!important}}
+
+/* Application-wide 16:9 working canvas for analysis and presentation video surfaces. */
+.v2-analysis-stage{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
+.v2-analysis-stage>video,.v2-analysis-stage>.v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;}
+.v2-presentation-mode-body{grid-template-rows:minmax(0,1fr)!important;}
+.v2-presentation-mode-player>.v2-presentation-mode-youtube iframe{display:block!important;}
+.v2-presentation-preview-player,.v2-presentation-preview-player .v2-youtube{aspect-ratio:16/9!important;}
+.v2-slide-canvas{aspect-ratio:16/9!important;}
+
+
+/* Strict 16:9 viewport: the player itself, not only its inner video, owns the ratio. */
+.v2-presentation-mode-body{align-items:center!important;grid-template-rows:minmax(0,1fr)!important;}
+.v2-presentation-mode-player{display:block!important;position:relative!important;align-self:center!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:100%!important;min-height:0!important;overflow:hidden!important;background:#000!important;}
+.v2-presentation-mode-player>.v2-analysis-stage,.v2-presentation-mode-player>.v2-presentation-mode-youtube{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:16/9!important;}
+.v2-presentation-mode-player video,.v2-presentation-mode-player iframe,.v2-presentation-mode-player .v2-youtube{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}
+.v2-presentation-mode-player .v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;}
+.v2-presentation-annotated-player{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
+.v2-presentation-preview{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;}
+@media(max-width:900px){.v2-presentation-mode-body{align-items:center!important}.v2-presentation-mode-player{width:100%!important;height:auto!important;max-height:100%!important}}
+
+/* Final 16:9 overrides also win over legacy per-video-aspect rules. */
+.v2-presentation-preview > .v2-presentation-annotated-player,.v2-presentation-mode-player > .v2-presentation-annotated-player{aspect-ratio:16/9!important;width:100%!important;height:auto!important;min-height:0!important;}
+.v2-presentation-preview > .v2-presentation-annotated-player > video,.v2-presentation-mode-player > .v2-presentation-annotated-player > video{width:100%!important;height:100%!important;object-fit:contain!important;}
+.v2-presentation-preview > .v2-presentation-annotated-player > .v2-presentation-annotation-overlay,.v2-presentation-mode-player > .v2-presentation-annotated-player > .v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+
+/* Presentation YouTube preview uses the same 16:9 annotation layer as file previews. */
+.v2-presentation-preview-player{position:relative!important;aspect-ratio:16/9!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;background:#000!important;}
+.v2-presentation-preview-player>.v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.v2-presentation-preview-player>.v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;}
+.v2-presentation-mode-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important;overflow:hidden!important;}
+.v2-presentation-mode-youtube>.v2-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.v2-presentation-mode-youtube>.v2-presentation-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;}
+
+
+/* FIX CANVAS SOURCE OF TRUTH: Analyse uses a real 16:9 stage, never the stretched editor grid cell. */
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+  min-height:0!important;
+  max-height:100%!important;
+  align-self:center!important;
+  justify-self:center!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>video,
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-analysis-youtube{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;
+}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-annotation-overlay{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  aspect-ratio:16/9!important;preserveAspectRatio:none;
+}
+@media(min-width:901px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+  width:min(100%,calc((100dvh - 430px)*1.7777778))!important;
+  height:auto!important;aspect-ratio:16/9!important;
+  align-self:center!important;justify-self:center!important;
+ }
+}
+@media(max-width:900px){
+ .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+  width:100%!important;height:auto!important;aspect-ratio:16/9!important;
+  min-height:0!important;max-height:none!important;
+ }
+}
+
+
+/* TactiCUT — cadre vidéo unique 16:9 dans Analyse, Bibliothèque et Présentation.
+   Le cadre est dimensionné par la hauteur disponible, sans jamais étirer le média. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    display:grid!important;
+    grid-template-columns:52px minmax(0,1fr) var(--analysis-clips-width,292px)!important;
+    grid-template-rows:minmax(0,1fr) var(--analysis-timeline-height,270px)!important;
+    gap:6px!important;
+    position:relative!important;
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-editor{display:contents!important}
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-column:1!important;grid-row:1!important;
+    min-height:0!important;max-height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-column:2!important;grid-row:1!important;
+    box-sizing:border-box!important;
+    width:auto!important;height:100%!important;
+    max-width:100%!important;max-height:100%!important;
+    min-width:0!important;min-height:0!important;
+    aspect-ratio:16/9!important;
+    align-self:center!important;justify-self:center!important;
+    position:relative!important;overflow:hidden!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>video,
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-analysis-youtube{
+    position:absolute!important;inset:0!important;
+    display:block!important;width:100%!important;height:100%!important;
+    object-fit:contain!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-annotation-overlay{
+    position:absolute!important;inset:0!important;
+    display:block!important;width:100%!important;height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-column:2/4!important;grid-row:2!important;
+    min-width:0!important;min-height:0!important;height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-column:3!important;grid-row:1!important;
+    min-width:0!important;width:auto!important;height:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize{
+    z-index:100!important;display:block!important;pointer-events:auto!important;
+    touch-action:none!important;user-select:none!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{
+    top:0!important;bottom:calc(var(--analysis-timeline-height,270px) + 6px)!important;
+    right:calc(var(--analysis-clips-width,292px) - 6px)!important;
+    width:14px!important;cursor:col-resize!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips:after{
+    top:12px!important;bottom:12px!important;left:6px!important;width:2px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:52px!important;right:var(--analysis-clips-width,292px)!important;
+    bottom:calc(var(--analysis-timeline-height,270px) - 7px)!important;
+    height:14px!important;cursor:row-resize!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline:after{
+    left:12px!important;right:12px!important;top:6px!important;height:2px!important;
+  }
+}
+@media(max-width:900px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    width:100%!important;height:auto!important;aspect-ratio:16/9!important;
+    min-height:0!important;max-height:none!important;
+  }
+}
+
+/* Mode Présentation : le conteneur vidéo complet, pas seulement la vidéo, est strictement 16:9. */
+.v2-presentation-mode-body{
+  align-items:center!important;
+  min-width:0!important;
+}
+.v2-presentation-mode-player{
+  position:relative!important;display:block!important;
+  width:min(100%,calc((100dvh - 190px)*1.7777778))!important;
+  height:auto!important;max-height:calc(100dvh - 190px)!important;
+  min-height:0!important;aspect-ratio:16/9!important;
+  flex:none!important;align-self:center!important;
+  overflow:hidden!important;background:#000!important;
+}
+.v2-presentation-mode-player>.v2-analysis-stage,
+.v2-presentation-mode-player>.v2-presentation-mode-youtube{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;
+}
+.v2-presentation-mode-player>.v2-analysis-stage>video,
+.v2-presentation-mode-player>.v2-presentation-mode-youtube iframe,
+.v2-presentation-mode-player>.v2-presentation-mode-youtube .v2-youtube{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+.v2-presentation-mode-player .v2-presentation-annotation-overlay{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  aspect-ratio:16/9!important;pointer-events:none!important;
+}
+.v2-presentation-preview,
+.v2-presentation-preview-player,
+.v2-presentation-annotated-player{
+  box-sizing:border-box!important;aspect-ratio:16/9!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:hidden!important;
+}
+.v2-presentation-preview-player,
+.v2-presentation-annotated-player{position:relative!important;width:100%!important;}
+.v2-presentation-preview-player>video,
+.v2-presentation-annotated-player>video,
+.v2-presentation-preview-player>iframe,
+.v2-presentation-annotated-player>iframe{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;
+}
+.v2-presentation-preview-player>.v2-presentation-annotation-overlay,
+.v2-presentation-annotated-player>.v2-presentation-annotation-overlay{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+
+
+/* Restauration de la palette verticale Analyse et seuils ergonomiques desktop. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace{
+    min-width:1180px!important;
+    min-height:700px!important;
+    overflow:visible!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-columns:84px minmax(640px,1fr) var(--analysis-clips-width,292px)!important;
+    min-width:1180px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-column:1!important;grid-row:1!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    gap:8px!important;min-width:84px!important;width:84px!important;
+    padding:8px 5px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;align-items:center!important;
+    justify-items:center!important;gap:5px!important;width:100%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button{
+    width:30px!important;min-width:30px!important;
+    height:30px!important;min-height:30px!important;
+    padding:2px!important;border-radius:6px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button svg{
+    width:16px!important;height:16px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup .v2-analysis-modifier{
+    grid-column:1/-1!important;width:100%!important;
+    min-width:0!important;height:34px!important;min-height:34px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:5px!important;width:100%!important;min-width:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+    grid-column:1/-1!important;width:100%!important;min-width:0!important;
+    height:52px!important;min-height:52px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:center!important;
+    gap:3px!important;padding:4px 6px!important;overflow:hidden!important;
+    font-size:9px!important;line-height:1.1!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:25px!important;min-height:25px!important;padding:2px 4px!important;
+    font-size:9px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-colors{
+    grid-column:1/-1!important;display:grid!important;
+    grid-template-columns:repeat(3,18px)!important;
+    grid-template-rows:repeat(2,22px)!important;
+    justify-content:center!important;justify-items:center!important;
+    align-items:center!important;gap:5px 7px!important;padding:5px 0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-colors button{
+    width:18px!important;height:18px!important;
+    min-width:18px!important;min-height:18px!important;border-radius:50%!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>button{
+    width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    min-width:640px!important;min-height:360px!important;
+    width:auto!important;height:auto!important;
+    aspect-ratio:16/9!important;
+    align-self:center!important;justify-self:center!important;
+  }
+}
+@media(max-width:1200px) and (min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace{overflow-x:auto!important;overflow-y:visible!important}
+}
+@media(max-width:900px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    min-width:0!important;min-height:0!important;
+    width:100%!important;height:auto!important;aspect-ratio:16/9!important;
+  }
+}
+
+
+/* Analysis resize: stage follows available column width and pointer drag is local/captured. */
+@media(min-width:901px){
+.v2-match-pages>.v2-analysis-workspace{min-width:1180px!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{display:grid!important;grid-template-columns:76px minmax(640px,1fr) var(--analysis-clips-width,292px)!important;grid-template-rows:minmax(0,1fr) var(--analysis-timeline-height,200px)!important;gap:8px!important;height:calc(100dvh - 270px)!important;min-height:520px!important;max-height:none!important;position:relative!important;overflow:hidden!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-editor{display:contents!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{grid-column:1!important;grid-row:1!important;width:76px!important;min-width:76px!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{grid-column:2!important;grid-row:1!important;width:min(100%,calc((100dvh - 470px)*1.7777778))!important;height:auto!important;max-width:100%!important;max-height:100%!important;min-width:640px!important;min-height:360px!important;aspect-ratio:16/9!important;align-self:center!important;justify-self:center!important;position:relative!important;overflow:hidden!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>video,.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-analysis-youtube{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage>.v2-annotation-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{grid-column:2/4!important;grid-row:2!important;min-width:0!important;height:100%!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{grid-column:3!important;grid-row:1!important;width:auto!important;min-width:190px!important;height:100%!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize{display:block!important;z-index:500!important;pointer-events:auto!important;touch-action:none!important;user-select:none!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{top:0!important;bottom:calc(var(--analysis-timeline-height,200px) + 8px)!important;right:calc(var(--analysis-clips-width,292px) - 7px)!important;width:16px!important;cursor:col-resize!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips:after{top:10px!important;bottom:10px!important;left:7px!important;width:2px!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{left:76px!important;right:var(--analysis-clips-width,292px)!important;bottom:calc(var(--analysis-timeline-height,200px) - 8px)!important;height:16px!important;cursor:row-resize!important}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline:after{left:10px!important;right:10px!important;top:7px!important;height:2px!important}
+}
+
+
+/* Analyse: toolbar occupies the full left rail, including beside the timeline. */
+@media(min-width:901px){
+.v2-match-pages>.v2-analysis-workspace{overflow-x:auto!important;overflow-y:auto!important;max-height:calc(100dvh - 110px)!important;}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{grid-template-columns:84px minmax(640px,1fr) var(--analysis-clips-width,292px)!important;grid-template-rows:minmax(460px,1fr) minmax(160px,var(--analysis-timeline-height,200px))!important;min-height:628px!important;height:calc(100dvh - 170px)!important;overflow:visible!important;}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{grid-column:1!important;grid-row:1/3!important;align-self:stretch!important;height:100%!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{grid-column:2!important;grid-row:1!important;min-width:0!important;min-height:0!important;width:min(100%,calc((100dvh - 470px)*1.7777778))!important;height:auto!important;max-height:100%!important;aspect-ratio:16/9!important;justify-self:center!important;align-self:center!important;}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{grid-column:2/4!important;grid-row:2!important;min-height:160px!important;max-height:320px!important;overflow:auto!important;}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{left:84px!important;right:var(--analysis-clips-width,292px)!important;bottom:calc(var(--analysis-timeline-height,200px) - 8px)!important;z-index:600!important;}
+.v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{z-index:600!important;}
+}
+
+
+/* Ajustement final de l'ergonomie Analyse : rail lisible, espace central optimisé,
+   lecteur dimensionné selon la largeur ET la hauteur réellement disponibles. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-columns:132px minmax(640px,1fr) var(--analysis-clips-width,292px)!important;
+    column-gap:4px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    width:132px!important;min-width:132px!important;
+    padding:8px 7px!important;gap:7px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    column-gap:6px!important;row-gap:5px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button{
+    width:42px!important;min-width:42px!important;
+    height:34px!important;min-height:34px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:6px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+    grid-column:1!important;width:100%!important;
+    min-width:0!important;height:58px!important;min-height:58px!important;
+    padding:5px 7px!important;font-size:10px!important;
+    overflow:visible!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+    width:100%!important;max-width:100%!important;
+    min-width:0!important;height:29px!important;
+    font-size:11px!important;white-space:nowrap!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    width:min(100%,calc((100dvh - var(--analysis-timeline-height,200px) - 350px)*1.7777778))!important;
+    height:auto!important;aspect-ratio:16/9!important;
+    min-width:0!important;min-height:0!important;
+    max-width:100%!important;max-height:100%!important;
+    justify-self:center!important;align-self:center!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:132px!important;
+  }
+}
+
+
+/* Recalibrage Analyse : toolbar compacte et lecteur prioritaire.
+   Le lecteur prend toute la largeur centrale, limité uniquement par la hauteur
+   réellement disponible au-dessus de la timeline. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-columns:108px minmax(0,1fr) var(--analysis-clips-width,292px)!important;
+    column-gap:3px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    width:108px!important;min-width:108px!important;
+    padding:6px 5px!important;gap:5px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:4px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button{
+    width:38px!important;min-width:38px!important;
+    height:32px!important;min-height:32px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+    gap:4px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+    height:52px!important;min-height:52px!important;
+    padding:3px 4px!important;font-size:9px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+    height:27px!important;font-size:10px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-column:2!important;grid-row:1!important;
+    width:min(100%,calc((100dvh - 170px - var(--analysis-timeline-height,200px) - 8px)*1.7777778))!important;
+    height:auto!important;aspect-ratio:16/9!important;
+    min-width:0!important;min-height:0!important;
+    max-width:100%!important;max-height:100%!important;
+    justify-self:center!important;align-self:center!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:108px!important;
+  }
+}
+
+
+/* Gain demandé : +100 px de hauteur utile pour le lecteur Analyse, sans déformer le 16:9. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    height:calc(100dvh - 170px)!important;
+    min-height:628px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    width:min(100%,calc((100dvh - 170px - var(--analysis-timeline-height,200px) - 8px)*1.7777778))!important;
+    max-height:100%!important;
+    aspect-ratio:16/9!important;
+  }
+}
+
+
+/* Correction poignée timeline : grille cohérente avec le redimensionnement vertical.
+   La séparation de largeur des clips est supprimée (panneau à largeur fixe). */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-rows:minmax(360px,1fr) minmax(160px,var(--analysis-timeline-height,270px))!important;
+    min-height:528px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{
+    display:none!important;
+    pointer-events:none!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:108px!important;
+    right:var(--analysis-clips-width,292px)!important;
+    bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
+    height:18px!important;
+    z-index:1000!important;
+    cursor:row-resize!important;
+    touch-action:none!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline:after{
+    top:8px!important;
+    left:12px!important;
+    right:12px!important;
+    height:2px!important;
+  }
+}
+
+
+/* Analyse : lecteur, barre d'outils et clips partagent exactement la hauteur
+   de la zone supérieure. La timeline est directement accolée au lecteur. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-rows:minmax(360px,1fr) minmax(160px,var(--analysis-timeline-height,270px))!important;
+    row-gap:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-row:1!important;
+    height:100%!important;
+    align-self:stretch!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-row:1!important;
+    height:100%!important;
+    align-self:stretch!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-row:1!important;
+    width:min(100%,calc((100dvh - 170px - var(--analysis-timeline-height,270px))*1.7777778))!important;
+    height:auto!important;
+    max-height:100%!important;
+    aspect-ratio:16/9!important;
+    align-self:end!important;
+    justify-self:center!important;
+    margin-bottom:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-row:2!important;
+    margin-top:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
+  }
+}
+
+
+/* Correction stricte de la géométrie Analyse.
+   Le rail d'outils reste sur toute la hauteur de la grille, au premier plan.
+   Le lecteur et la liste de clips occupent ensemble toute la ligne supérieure. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-columns:108px minmax(0,1fr) var(--analysis-clips-width,292px)!important;
+    grid-template-rows:minmax(360px,1fr) minmax(160px,var(--analysis-timeline-height,270px))!important;
+    row-gap:0!important;
+    column-gap:3px!important;
+    overflow:visible!important;
+  }
+
+  /* Rail fixe : il traverse aussi la ligne de timeline, ne se fait jamais
+     recouvrir par le lecteur, les clips, la poignée ou la timeline. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-column:1!important;
+    grid-row:1/3!important;
+    position:relative!important;
+    z-index:3000!important;
+    isolation:isolate!important;
+    align-self:stretch!important;
+    height:100%!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain!important;
+    pointer-events:auto!important;
+  }
+
+  /* La liste de clips est exactement aussi haute que la zone vidéo. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-column:3!important;
+    grid-row:1!important;
+    align-self:stretch!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+
+  /* Le lecteur utilise toute la hauteur supérieure en 16:9.
+     Sa largeur reste limitée par la colonne centrale. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-column:2!important;
+    grid-row:1!important;
+    height:100%!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    aspect-ratio:16/9!important;
+    justify-self:center!important;
+    align-self:stretch!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+
+  /* Aucun espace entre la fin du lecteur et le début de la timeline. */
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-column:2/4!important;
+    grid-row:2!important;
+    align-self:stretch!important;
+    margin:0!important;
+    min-height:0!important;
+  }
+
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:108px!important;
+    right:var(--analysis-clips-width,292px)!important;
+    bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
+    z-index:1000!important;
+  }
+}
+
+
+/* Fix ciblé : le panneau Mes clips reste strictement dans la ligne haute.
+   La timeline passe au-dessus dans sa propre ligne, sans recouvrement. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-column:3 / 4!important;
+    grid-row:1 / 2!important;
+    position:relative!important;
+    inset:auto!important;
+    align-self:stretch!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    z-index:1!important;
+  }
+
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-column:2 / 4!important;
+    grid-row:2 / 3!important;
+    position:relative!important;
+    z-index:10!important;
+    align-self:stretch!important;
+    margin:0!important;
+  }
+
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    z-index:20!important;
+  }
+}
+
+
+/* Le menu burger est une surcouche globale : il peut recouvrir le rail
+   d'outils Analyse sans modifier la géométrie ni le z-index interne du rail. */
+.v2-menu-backdrop{
+  position:fixed!important;
+  z-index:2147483500!important;
+  isolation:isolate!important;
+}
+.v2-menu-drawer{
+  position:relative!important;
+  z-index:1!important;
 }
