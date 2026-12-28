@@ -2504,3 +2504,40 @@
     height:2px!important;
   }
 }
+
+
+/* Analyse : lecteur, barre d'outils et clips partagent exactement la hauteur
+   de la zone supérieure. La timeline est directement accolée au lecteur. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-rows:minmax(360px,1fr) minmax(160px,var(--analysis-timeline-height,270px))!important;
+    row-gap:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    grid-row:1!important;
+    height:100%!important;
+    align-self:stretch!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-clips{
+    grid-row:1!important;
+    height:100%!important;
+    align-self:stretch!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    grid-row:1!important;
+    width:min(100%,calc((100dvh - 170px - var(--analysis-timeline-height,270px))*1.7777778))!important;
+    height:auto!important;
+    max-height:100%!important;
+    aspect-ratio:16/9!important;
+    align-self:end!important;
+    justify-self:center!important;
+    margin-bottom:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-timeline.v2-global-timeline{
+    grid-row:2!important;
+    margin-top:0!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    bottom:calc(var(--analysis-timeline-height,270px) - 9px)!important;
+  }
+}
