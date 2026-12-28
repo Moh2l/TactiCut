@@ -2649,3 +2649,16 @@
     z-index:20!important;
   }
 }
+
+
+/* Le menu burger est une surcouche globale : il peut recouvrir le rail
+   d'outils Analyse sans modifier la géométrie ni le z-index interne du rail. */
+.v2-menu-backdrop{
+  position:fixed!important;
+  z-index:2147483500!important;
+  isolation:isolate!important;
+}
+.v2-menu-drawer{
+  position:relative!important;
+  z-index:1!important;
+}
