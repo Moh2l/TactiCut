@@ -2370,3 +2370,50 @@
 .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{left:84px!important;right:var(--analysis-clips-width,292px)!important;bottom:calc(var(--analysis-timeline-height,200px) - 8px)!important;z-index:600!important;}
 .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-clips{z-index:600!important;}
 }
+
+
+/* Ajustement final de l'ergonomie Analyse : rail lisible, espace central optimisé,
+   lecteur dimensionné selon la largeur ET la hauteur réellement disponibles. */
+@media(min-width:901px){
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-grid{
+    grid-template-columns:132px minmax(640px,1fr) var(--analysis-clips-width,292px)!important;
+    column-gap:4px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolbar{
+    width:132px!important;min-width:132px!important;
+    padding:8px 7px!important;gap:7px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    column-gap:6px!important;row-gap:5px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-toolgroup button{
+    width:42px!important;min-width:42px!important;
+    height:34px!important;min-height:34px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:6px!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label{
+    grid-column:1!important;width:100%!important;
+    min-width:0!important;height:58px!important;min-height:58px!important;
+    padding:5px 7px!important;font-size:10px!important;
+    overflow:visible!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-settings>label select{
+    width:100%!important;max-width:100%!important;
+    min-width:0!important;height:29px!important;
+    font-size:11px!important;white-space:nowrap!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-stage{
+    width:min(100%,calc((100dvh - var(--analysis-timeline-height,200px) - 350px)*1.7777778))!important;
+    height:auto!important;aspect-ratio:16/9!important;
+    min-width:0!important;min-height:0!important;
+    max-width:100%!important;max-height:100%!important;
+    justify-self:center!important;align-self:center!important;
+  }
+  .v2-match-pages>.v2-analysis-workspace .v2-analysis-resize-timeline{
+    left:132px!important;
+  }
+}
