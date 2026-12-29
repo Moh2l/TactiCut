@@ -448,22 +448,12 @@ export default function V2App(){
         <button type="button" className={annotationTool==='text'?'selected':''} onClick={()=>{setAnnotationTool('text');setDrawingEnabled(true);setDraftAnnotation(null);analysisVideo.current?.pause()}} title="Texte — clique sur la vidéo pour insérer TEXTE" aria-label="Outil texte"><Type size={18}/></button>
        </div>
        <div className="v2-analysis-settings">
-        <section className="v2-analysis-style-panel" aria-label="Apparence des annotations">
-         <div className="v2-analysis-settings-heading"><span>APPARENCE</span><small>Style du tracé</small></div>
-         <div className="v2-analysis-color-section">
-          <span className="v2-analysis-control-label">Couleur</span>
-          <div className="v2-analysis-colors">{['#ffca55','#ef5350','#38a6ff','#31c48d','#ffffff','#b58cff'].map(color=><button key={color} style={{background:color}} className={annotationColor===color?'selected':''} onClick={()=>setAnnotationColor(color)} title={'Couleur '+color} aria-label={'Couleur '+color}/>)}</div>
-         </div>
-         <div className="v2-analysis-style-controls">
-          <label title="Opacité du dessin"><span>Opacité</span><select value={annotationOpacity} onChange={e=>setAnnotationOpacity(Number(e.target.value))}><option value={100}>100 %</option><option value={75}>75 %</option><option value={50}>50 %</option><option value={25}>25 %</option></select></label>
-          <label title="Type de trait"><span>Trait</span><select value={annotationDash} onChange={e=>setAnnotationDash(e.target.value as 'solid'|'dashed'|'dotted')}><option value="solid">Continu</option><option value="dashed">Tireté</option><option value="dotted">Pointillé</option></select></label>
-          <label title="Épaisseur"><span>Épaisseur</span><select value={annotationWidth} onChange={e=>setAnnotationWidth(Number(e.target.value))}><option value={3}>Fin</option><option value={5}>Moyen</option><option value={8}>Épais</option></select></label>
-         </div>
-         <div className="v2-analysis-edit-actions">
-          <button onClick={undoAnnotation} disabled={!draftAnnotation&&!(activeClip?.annotations?.length)} title="Annuler le dernier tracé" aria-label="Annuler"><Undo2 size={16}/><span>Annuler</span></button>
-          <button onClick={()=>{if(activeClip)updateClip(activeClip.id,{annotations:[]});setDraftAnnotation(null)}} disabled={!activeClip?.annotations?.length&&!draftAnnotation} title="Effacer toutes les annotations" aria-label="Tout effacer"><Trash2 size={16}/><span>Effacer</span></button>
-         </div>
-        </section>
+        <div className="v2-analysis-colors">{['#ffca55','#ef5350','#38a6ff','#31c48d','#ffffff','#b58cff'].map(color=><button key={color} style={{background:color}} className={annotationColor===color?'selected':''} onClick={()=>setAnnotationColor(color)} title={'Couleur '+color} aria-label={'Couleur '+color}/>)}</div>
+        <label title="Opacité du dessin">Opacité <select value={annotationOpacity} onChange={e=>setAnnotationOpacity(Number(e.target.value))}><option value={100}>100 %</option><option value={75}>75 %</option><option value={50}>50 %</option><option value={25}>25 %</option></select></label>
+        <label title="Type de trait">Type de trait <select value={annotationDash} onChange={e=>setAnnotationDash(e.target.value as 'solid'|'dashed'|'dotted')}><option value="solid">Continu</option><option value="dashed">Tireté</option><option value="dotted">Pointillé</option></select></label>
+        <label title="Épaisseur" aria-label="Épaisseur">Épaisseur <select value={annotationWidth} onChange={e=>setAnnotationWidth(Number(e.target.value))}><option value={3}>Fin</option><option value={5}>Moyen</option><option value={8}>Épais</option></select></label>
+        <button onClick={undoAnnotation} disabled={!draftAnnotation&&!(activeClip?.annotations?.length)} title="Annuler" aria-label="Annuler"><Undo2 size={16}/></button>
+        <button onClick={()=>{if(activeClip)updateClip(activeClip.id,{annotations:[]});setDraftAnnotation(null)}} disabled={!activeClip?.annotations?.length&&!draftAnnotation} title="Tout effacer" aria-label="Tout effacer"><Trash2 size={16}/></button>
        </div>
       </div>
       {annotationTool==='polygon'&&drawingEnabled&&<div className="v2-polygon-hint">Clique pour placer les sommets, puis double-clique pour fermer la zone (2 points minimum).</div>}
