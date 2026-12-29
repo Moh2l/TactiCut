@@ -245,7 +245,7 @@ export default function V2App(){
     if(storageError)notify('Clip supprimé de la bibliothèque, mais le fichier serveur n’a pas pu être effacé : '+storageError.message);
    }
    if(clip.matchId){
-    const {data:decks}=await supabase.from('tva_presentations').select('id,slides').eq('user_id',user.id).eq('match_id',clip.matchId);
+    const {data:decks}=await supabase.from('tva_presentations').select('id,slides').eq('user_id',user.id);
     for(const deck of decks||[]){const slides=(deck.slides||[]).filter((slide:any)=>slide.clipId!==id);if(slides.length!==(deck.slides||[]).length)await supabase.from('tva_presentations').update({slides,updated_at:new Date().toISOString()}).eq('id',deck.id).eq('user_id',user.id)}
     const {data:sessions}=await supabase.from('tva_live_presentations').select('id,clips,current_index').eq('user_id',user.id).eq('match_id',clip.matchId);
     for(const liveSession of sessions||[]){const before=liveSession.clips||[];const after=before.filter((item:any)=>item.id!==id);if(after.length!==before.length)await supabase.from('tva_live_presentations').update({clips:after,current_index:Math.max(0,Math.min(liveSession.current_index,after.length-1)),position_sec:0,is_playing:false,annotations:[]}).eq('id',liveSession.id).eq('user_id',user.id)}
