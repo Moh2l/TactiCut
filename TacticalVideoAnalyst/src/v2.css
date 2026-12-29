@@ -2912,3 +2912,30 @@
 .v2-slide-object-editor label{display:grid;gap:4px;color:#8da7bd;font-size:9px}
 .v2-slide-object-editor>button{border:1px solid #713b46;border-radius:6px;background:#351c27;color:#ffc4c9;padding:7px;font-size:10px}
 @media(max-width:600px){.v2-slide-object-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Insertion PowerPoint : choix du type, modèles et bibliothèque vidéo en fenêtre flottante */
+.v2-presentation-add-choice{min-width:260px;padding:8px;display:grid;gap:6px}
+.v2-presentation-add-choice>button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid var(--v2-border,#29364a);border-radius:10px;background:var(--v2-panel,#111c2c);color:inherit;cursor:pointer}
+.v2-presentation-add-choice>button:hover{border-color:var(--v2-accent,#3989ff);background:rgba(55,135,255,.1)}
+.v2-presentation-add-choice>button span{display:grid;gap:3px}
+.v2-presentation-add-choice>button small{opacity:.68}
+.v2-presentation-insert-overlay{z-index:10050}
+.v2-presentation-insert-dialog{width:min(920px,calc(100vw - 36px));max-width:920px;max-height:min(86vh,900px);overflow:auto}
+.v2-presentation-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.v2-presentation-template-grid>button{display:grid;gap:7px;text-align:left;padding:9px;border:1px solid var(--v2-border,#29364a);border-radius:12px;background:var(--v2-panel,#111c2c);color:inherit;cursor:pointer}
+.v2-presentation-template-grid>button.active{border-color:var(--v2-accent,#3989ff);box-shadow:0 0 0 2px rgba(55,135,255,.18)}
+.v2-presentation-template-thumb{aspect-ratio:16/9;border-radius:7px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:linear-gradient(135deg,#13243a,#263f5e);color:#fff;overflow:hidden}
+.v2-presentation-template-thumb span{font-size:clamp(12px,1.5vw,19px);font-weight:750}
+.v2-presentation-template-thumb small{opacity:.75}
+.v2-presentation-template-grid>button>small{opacity:.7}
+.v2-presentation-template-preview-action{font-size:12px;color:var(--v2-accent,#69aaff);font-weight:650}
+.v2-presentation-template-preview{margin-top:20px;padding-top:16px;border-top:1px solid var(--v2-border,#29364a);display:grid;gap:12px}
+.v2-presentation-template-preview-head{display:flex;align-items:center;justify-content:space-between}
+.v2-presentation-template-preview-head button{border:0;background:transparent;color:inherit;cursor:pointer}
+.v2-presentation-template-preview .v2-presentation-classic-preview{width:100%;max-width:680px;margin:auto}
+.v2-presentation-modal-clips{display:grid;gap:8px;margin-top:16px;max-height:58vh;overflow:auto}
+.v2-presentation-modal-clips article{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--v2-border,#29364a);border-radius:10px;background:var(--v2-panel,#111c2c)}
+.v2-presentation-modal-clips article>div{flex:1;min-width:0;display:grid;gap:4px}
+.v2-presentation-modal-clips article small{opacity:.68}
+.v2-presentation-modal-clips article button{white-space:nowrap}
+@media(max-width:680px){.v2-presentation-modal-clips article{align-items:flex-start;flex-wrap:wrap}.v2-presentation-modal-clips article>div{flex-basis:100%}.v2-presentation-insert-dialog{padding:16px}}
