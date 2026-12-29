@@ -3357,3 +3357,15 @@
   .v2-presentation-hub-card-actions{margin-left:auto!important}
   .v2-top-actions{flex-wrap:wrap!important}
 }
+
+
+/* Bouton de retour dans l'espace Présentation : même bleu que l'action de création. */
+.v2-top-actions>.v2-top-present-action:first-child{
+  border-color:#1288bd!important;
+  background:#1288bd!important;
+  color:#fff!important;
+}
+.v2-top-actions>.v2-top-present-action:first-child:hover:not(:disabled){
+  border-color:#159bd3!important;
+  background:#159bd3!important;
+}
