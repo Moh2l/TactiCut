@@ -2789,8 +2789,8 @@
    de la carte Clips du match. Le léger surplus est ajouté à la timeline,
    sans toucher à la taille du lecteur ni à la liste défilante. */
 .v2-sequence-time-card{
-  min-height:106px!important;
+  min-height:112px!important;
 }
 .v2-sequence-time-card>.v2-timeline{
-  min-height:61px!important;
+  min-height:67px!important;
 }
