@@ -3566,3 +3566,22 @@
 .v2-presentation-slide-editor>.v2-presentation-editor-separator{
   margin:0!important;
 }
+
+
+/* Commentaire vidéo : texte sans encadré, styles appliqués directement au contenu. */
+.v2-presentation-mode-body aside .v2-presentation-slide-text{
+  display:block!important;
+  padding:0!important;
+  margin:12px 0!important;
+  border:0!important;
+  border-left:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  white-space:pre-wrap!important;
+  line-height:1.55!important;
+  overflow-wrap:anywhere!important;
+}
+.v2-presentation-mode-body aside .v2-presentation-slide-text>span{
+  display:inline!important;
+}
