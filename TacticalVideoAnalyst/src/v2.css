@@ -2706,3 +2706,47 @@
   .v2-sequence-control-row>input{grid-column:1/-1}
   .v2-sequence-control-row .v2-create-sequence{grid-column:1/-1}
 }
+
+
+/* Séquençage desktop : le panneau Clips du match remplit la hauteur de la
+   colonne lecteur jusqu'au bas de sa timeline. La liste seule défile. */
+@media(min-width:901px){
+  .v2-layout.v2-match-pages{
+    align-items:stretch!important;
+  }
+  .v2-match-pages>.v2-sequence-left{
+    align-self:stretch!important;
+    min-height:0!important;
+  }
+  .v2-match-pages>.v2-sequence-sidebar{
+    align-self:stretch!important;
+    height:100%!important;
+    min-height:0!important;
+    gap:10px!important;
+  }
+  .v2-sequence-sidebar>.v2-sequence-controls{
+    flex:0 0 auto!important;
+  }
+  .v2-sequence-sidebar>.v2-sequencage-page{
+    flex:1 1 0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:hidden!important;
+  }
+  .v2-sequence-sidebar>.v2-sequencage-page>.v2-library-head,
+  .v2-sequence-sidebar>.v2-sequencage-page>.v2-clip-filter,
+  .v2-sequence-sidebar>.v2-sequencage-page>.v2-library-foot{
+    flex:0 0 auto!important;
+  }
+  .v2-sequence-sidebar>.v2-sequencage-page>.v2-clips{
+    flex:1 1 0!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain!important;
+    scrollbar-width:thin!important;
+  }
+}
