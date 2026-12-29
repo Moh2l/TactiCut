@@ -144,6 +144,6 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         </div>
       </div>
     </div>
-    <div className="v2-ppt-editor-hint">Double-clique sur un texte pour le modifier · Clique sur un objet pour le sélectionner · Fais-le glisser pour le déplacer.</div>
+
   </div>;
 }
