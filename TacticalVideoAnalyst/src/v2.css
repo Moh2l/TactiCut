@@ -3369,3 +3369,26 @@
   border-color:#159bd3!important;
   background:#159bd3!important;
 }
+
+/* Présentation vidéo : élargir le lecteur de 25 % et récupérer cet espace
+   sur le panneau d'outils, tout en gardant strictement le format 16:9. */
+@media(min-width:901px){
+  .v2-presentation-detail{
+    grid-template-columns:minmax(0,3fr) minmax(250px,1fr)!important;
+  }
+  .v2-presentation-detail .v2-presentation-preview{
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:16/9!important;
+    align-self:start!important;
+  }
+  .v2-presentation-detail .v2-presentation-preview>div,
+  .v2-presentation-detail .v2-presentation-preview-player,
+  .v2-presentation-detail .v2-presentation-annotated-player{
+    width:100%!important;
+    height:100%!important;
+    aspect-ratio:16/9!important;
+  }
+}
