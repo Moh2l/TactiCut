@@ -2894,3 +2894,21 @@
 .v2-presentation-insert-versions button:last-child{border-color:#286b57;background:#12372e;color:#a8e8ce}
 .v2-presentation-insert-versions button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:600px){.v2-presentation-insert-versions{width:100%}.v2-presentation-insert-versions button{flex:1}}
+
+/* Éditeur de diapositives : objets libres superposés au canevas 16:9. */
+.v2-slide-canvas{position:relative!important;overflow:hidden!important}
+.v2-slide-free-element{position:absolute;z-index:5;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.v2-slide-free-image img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
+.v2-slide-free-icon{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
+.v2-slide-free-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.8}
+.v2-slide-object-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid #2b435a;border-radius:9px;background:#0b1a29}
+.v2-slide-object-toolbar>b{margin-right:auto;color:#dcebf7;font-size:11px}
+.v2-slide-object-toolbar button,.v2-slide-object-toolbar label{display:inline-flex;align-items:center;gap:5px;border:1px solid #34516a;border-radius:7px;background:#142b40;color:#c5e8f7;padding:8px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.v2-slide-object-toolbar input{display:none}
+.v2-slide-object-editor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:10px;border:1px solid #263d53;border-radius:8px;background:#0b1725}
+.v2-slide-object-editor>b{grid-column:1/-1;color:#75c8e8;font-size:10px}
+.v2-slide-object-editor>input,.v2-slide-object-editor>select{grid-column:span 3;min-width:0}
+.v2-slide-object-editor>input,.v2-slide-object-editor>select,.v2-slide-object-editor label input{width:100%;box-sizing:border-box;border:1px solid #304a61;border-radius:6px;background:#091522;color:#eaf3fb;padding:7px;font-size:11px}
+.v2-slide-object-editor label{display:grid;gap:4px;color:#8da7bd;font-size:9px}
+.v2-slide-object-editor>button{border:1px solid #713b46;border-radius:6px;background:#351c27;color:#ffc4c9;padding:7px;font-size:10px}
+@media(max-width:600px){.v2-slide-object-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}
