@@ -2662,3 +2662,47 @@
   position:relative!important;
   z-index:1!important;
 }
+
+
+/* Séquençage : garder les cinq contrôles de création sur une seule ligne
+   lorsque la largeur de la barre latérale le permet. */
+.v2-sequence-control-row{
+  display:grid!important;
+  grid-template-columns:54px 54px minmax(90px,1fr) minmax(105px,.9fr) auto!important;
+  align-items:center!important;
+  gap:6px!important;
+  flex-wrap:nowrap!important;
+}
+.v2-sequence-control-row>button,
+.v2-sequence-control-row>input,
+.v2-sequence-control-row>select{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding-left:7px!important;
+  padding-right:7px!important;
+  white-space:nowrap!important;
+  font-size:11px!important;
+}
+.v2-sequence-control-row .v2-create-sequence{
+  padding-left:9px!important;
+  padding-right:9px!important;
+}
+.v2-sequence-tag-settings{display:grid;gap:14px}
+.v2-sequence-tag-add{display:flex;gap:8px;align-items:center}
+.v2-sequence-tag-add input{flex:1;min-width:0;padding:10px 12px;border:1px solid #34495e;border-radius:8px;background:#0a1725;color:#eaf3fb}
+.v2-sequence-tag-add button{padding:10px 15px;border:1px solid #2376a0;border-radius:8px;background:#123d56;color:#dff5ff;font-weight:700;cursor:pointer}
+.v2-sequence-tag-add button:disabled{opacity:.45;cursor:not-allowed}
+.v2-sequence-tag-list{display:flex;flex-wrap:wrap;gap:8px}
+.v2-sequence-tag-list>div{display:flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border:1px solid #30475f;border-radius:20px;background:#0b1b2b;color:#d9e7f4;font-size:12px}
+.v2-sequence-tag-list>div>button{width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:50%;background:#20364a;color:#a9bfd2;cursor:pointer}
+.v2-sequence-tag-list>div>button:hover{background:#713b46;color:#fff}
+@media(max-width:1050px){
+  .v2-sequence-control-row{grid-template-columns:52px 52px minmax(70px,1fr) minmax(85px,.9fr) auto!important;gap:4px!important}
+  .v2-sequence-control-row>button,.v2-sequence-control-row>input,.v2-sequence-control-row>select{font-size:10px!important;padding-left:5px!important;padding-right:5px!important}
+}
+@media(max-width:720px){
+  .v2-sequence-control-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .v2-sequence-control-row>input{grid-column:1/-1}
+  .v2-sequence-control-row .v2-create-sequence{grid-column:1/-1}
+}
