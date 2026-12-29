@@ -2750,3 +2750,37 @@
     scrollbar-width:thin!important;
   }
 }
+
+
+/* Séquençage : regrouper les commandes et la timeline dans une vraie carte,
+   avec les mêmes angles arrondis que les autres panneaux. */
+.v2-sequence-time-card{
+  box-sizing:border-box!important;
+  min-height:94px!important;
+  margin-top:10px!important;
+  overflow:hidden!important;
+  border:1px solid #26384b!important;
+  border-radius:12px!important;
+  background:#0d1726!important;
+}
+.v2-sequence-time-card>.v2-player-footer{
+  min-height:43px!important;
+  box-sizing:border-box!important;
+  padding:11px 14px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+.v2-sequence-time-card>.v2-timeline{
+  min-height:49px!important;
+  box-sizing:border-box!important;
+  padding:9px 14px 11px!important;
+  border:0!important;
+  border-top:1px solid #26384b!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+@media(max-width:900px){
+  .v2-sequence-time-card{margin-top:8px!important}
+  .v2-sequence-time-card>.v2-player-footer{flex-wrap:wrap;gap:8px}
+}
