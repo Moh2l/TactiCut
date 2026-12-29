@@ -2888,3 +2888,9 @@
   .v2-top:has(.v2-top-present-action) .v2-top-actions{width:100%;margin-left:0;justify-content:flex-start}
   .v2-top-present-action{font-size:10px;padding:7px 8px}
 }
+
+.v2-presentation-insert-versions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.v2-presentation-insert-versions button{border:1px solid #31546c;border-radius:6px;background:#10283b;color:#b9e8fa;padding:6px 8px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.v2-presentation-insert-versions button:last-child{border-color:#286b57;background:#12372e;color:#a8e8ce}
+.v2-presentation-insert-versions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.v2-presentation-insert-versions{width:100%}.v2-presentation-insert-versions button{flex:1}}
