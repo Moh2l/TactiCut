@@ -3310,6 +3310,6 @@
 @media(min-width:901px){
   .v2-presentation-builder,
   .v2-presentation-builder:has(.v2-presentation-editor){
-    grid-template-columns:300px minmax(0,1fr)!important;
+    grid-template-columns:200px minmax(0,1fr)!important;
   }
 }
