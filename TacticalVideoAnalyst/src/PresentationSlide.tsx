@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Palette, Shield, Star, Target, Trash2, Trophy, Type, Underline, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
@@ -10,6 +10,9 @@ export type SlideElement = {
   width:number;
   fontSize:number;
   color:string;
+  bold?:boolean;
+  italic?:boolean;
+  underline?:boolean;
 };
 
 export type PresentationSlide = {
@@ -75,8 +78,9 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const drag=useRef<{id:string;startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
+  const SlideIcon=icons[slide.icon]||Target;
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
-  const startDrag=(event:React.PointerEvent<HTMLDivElement>,element:SlideElement)=>{
+  const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
     if((event.target as HTMLElement).closest('[contenteditable="true"]'))return;
     const rect=canvas.current?.getBoundingClientRect();if(!rect)return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);setSelected(element.id);
@@ -98,7 +102,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       </div>
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Gras" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.min(120,selectedElement.fontSize+2)})}><Bold size={17}/></button>
+        <button type="button" title="Gras" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{bold:!selectedElement.bold})}><Bold size={17}/></button>
         <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
         <label title="Couleur du texte"><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
         <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
@@ -115,18 +119,18 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     </div>
     <div className="v2-ppt-canvas-wrap">
       <div className="v2-ppt-canvas" ref={canvas} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}}>
-        <div className="v2-slide-canvas v2-slide-layout-{slide.layout}" style={{background:slide.background,color:slide.textColor}}>
+        <div className={'v2-slide-canvas v2-slide-layout-'+slide.layout} style={{background:slide.background,color:slide.textColor}}>
           <div className="v2-slide-accent" style={{background:slide.accent}}/>
           <div className="v2-slide-inner">
             <div className="v2-slide-copy">
-              <div className="v2-slide-icon" style={{color:slide.accent}}><(icons[slide.icon]||Target)/></div>
+              <div className="v2-slide-icon" style={{color:slide.accent}}><SlideIcon/></div>
               <div className="v2-slide-subtitle v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}</div>
               <h1 className="v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
               <p className="v2-ppt-editable v2-ppt-body" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}</p>
             </div>
             {slide.image&&<div className="v2-slide-image-wrap"><img src={slide.image} alt="Illustration de la diapositive"/></div>}
           </div>
-          {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
+          {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
             {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():<div contentEditable suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();e.currentTarget.focus();setSelected(element.id)}} onBlur={e=>onElementChange(element.id,{content:e.currentTarget.innerText})}>{element.content}</div>}
             {selected===element.id&&<span className="v2-ppt-selection-handle" aria-hidden="true"/>}
           </div>)}
