@@ -2939,3 +2939,33 @@
 .v2-presentation-modal-clips article small{opacity:.68}
 .v2-presentation-modal-clips article button{white-space:nowrap}
 @media(max-width:680px){.v2-presentation-modal-clips article{align-items:flex-start;flex-wrap:wrap}.v2-presentation-modal-clips article>div{flex-basis:100%}.v2-presentation-insert-dialog{padding:16px}}
+
+
+/* Atelier de diapositives direct, inspiré de PowerPoint */
+.v2-presentation-editor{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0}
+.v2-ppt-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border:1px solid #2b4056;border-radius:11px;background:#101d2c;box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.v2-ppt-toolbar-group{display:flex;align-items:center;gap:5px}
+.v2-ppt-toolbar button,.v2-ppt-toolbar-group>label{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:#dce8f4;font-size:11px;font-weight:650;cursor:pointer}
+.v2-ppt-toolbar button:hover,.v2-ppt-toolbar-group>label:hover{background:#20364c;border-color:#36536e}
+.v2-ppt-toolbar button:disabled{opacity:.35;cursor:not-allowed}
+.v2-ppt-toolbar-group>label input[type=file]{display:none}
+.v2-ppt-toolbar-group>label input[type=number]{width:48px;padding:4px;border:1px solid #3b536b;border-radius:5px;background:#0b1724;color:#fff}
+.v2-ppt-toolbar-group>label input[type=color],.v2-ppt-layout input[type=color]{width:26px;height:24px;padding:0;border:0;background:transparent}
+.v2-ppt-toolbar-divider{height:25px;width:1px;background:#34485d}
+.v2-ppt-toolbar-spacer{flex:1}
+.v2-ppt-layout{display:flex;align-items:center;gap:7px;color:#aebfd0;font-size:11px}
+.v2-ppt-layout select{max-width:145px;padding:7px;border:1px solid #3b536b;border-radius:6px;background:#0b1724;color:#edf5fc}
+.v2-ppt-canvas-wrap{width:100%;padding:clamp(0px,1vw,12px);border:1px solid #253b50;border-radius:12px;background:#0b1420}
+.v2-ppt-canvas{width:100%;max-width:100%;margin:auto}
+.v2-ppt-canvas>.v2-slide-canvas{border-radius:5px;box-shadow:0 8px 26px rgba(0,0,0,.35);user-select:none}
+.v2-ppt-editable{cursor:text;outline:1px dashed transparent;outline-offset:4px;user-select:text}
+.v2-ppt-editable:hover{outline-color:rgba(65,174,225,.45)}
+.v2-ppt-editable:focus{outline:2px solid #32a9e0;outline-offset:4px}
+.v2-ppt-body:empty:before{content:'Double-clique pour ajouter du texte';opacity:.55}
+.v2-ppt-canvas .v2-slide-free-element{cursor:move;touch-action:none;user-select:none}
+.v2-ppt-canvas .v2-slide-free-element.selected{outline:2px solid #35a9e4;outline-offset:2px;overflow:visible}
+.v2-ppt-canvas .v2-slide-free-element [contenteditable=true]{min-width:25px;min-height:1em;outline:none;cursor:text;user-select:text;white-space:pre-wrap}
+.v2-ppt-selection-handle{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;border:1px solid #fff;border-radius:2px;background:#168bd0}
+.v2-ppt-editor-hint{padding:0 3px;color:#8296aa;font-size:11px}
+.v2-ppt-canvas .v2-slide-free-image img{pointer-events:none}
+@media(max-width:760px){.v2-ppt-toolbar{gap:5px;padding:7px}.v2-ppt-toolbar-group>button,.v2-ppt-toolbar-group>label{padding:6px}.v2-ppt-toolbar-group>button span,.v2-ppt-toolbar-group>label span{display:none}.v2-ppt-toolbar-divider{display:none}.v2-ppt-toolbar-spacer{display:none}.v2-ppt-layout{width:100%}.v2-ppt-layout select{flex:1}}
