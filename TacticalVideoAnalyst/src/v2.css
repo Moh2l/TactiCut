@@ -3514,3 +3514,18 @@
   padding:18px!important;
   transition:background-color .15s ease!important;
 }
+
+
+/* Ajustements de densité de l'éditeur de diapositives vidéo. */
+.v2-presentation-slide-editor{
+  row-gap:6px!important;
+}
+.v2-presentation-slide-editor textarea{
+  min-height:150px!important;
+  height:150px!important;
+}
+.v2-presentation-slide-editor .v2-presentation-background-row input[type=color]{
+  width:114px!important;
+  min-width:114px!important;
+  flex:0 0 114px!important;
+}
