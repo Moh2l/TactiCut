@@ -3313,3 +3313,47 @@
     grid-template-columns:200px minmax(0,1fr)!important;
   }
 }
+
+
+/* Présentation : contrôles regroupés dans les zones utiles pour libérer
+   de la hauteur à l'éditeur et à la liste des diapositives. */
+.v2-presentation-library-head{
+  align-items:center!important;
+  justify-content:stretch!important;
+}
+.v2-presentation-library-controls{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting{
+  gap:6px!important;
+  white-space:nowrap!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting select{
+  min-width:88px!important;
+  padding:6px 7px!important;
+}
+.v2-presentation-hub-card-actions{
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  flex:none!important;
+}
+.v2-presentation-hub-card-actions .v2-icon-action{
+  width:34px!important;
+  height:34px!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.v2-presentation-hub-card-actions .v2-action{
+  white-space:nowrap!important;
+}
+@media(max-width:900px){
+  .v2-presentation-library-controls{flex-wrap:wrap!important}
+  .v2-presentation-hub-card-actions{margin-left:auto!important}
+  .v2-top-actions{flex-wrap:wrap!important}
+}
