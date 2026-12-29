@@ -2784,3 +2784,13 @@
   .v2-sequence-time-card{margin-top:8px!important}
   .v2-sequence-time-card>.v2-player-footer{flex-wrap:wrap;gap:8px}
 }
+
+/* Séquençage : aligner le bord inférieur de la carte Timeline sur celui
+   de la carte Clips du match. Le léger surplus est ajouté à la timeline,
+   sans toucher à la taille du lecteur ni à la liste défilante. */
+.v2-sequence-time-card{
+  min-height:100px!important;
+}
+.v2-sequence-time-card>.v2-timeline{
+  min-height:55px!important;
+}
