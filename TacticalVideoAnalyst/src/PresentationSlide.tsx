@@ -1,5 +1,16 @@
 import { Activity, Flag, Lightbulb, Shield, Star, Target, Trophy, Users, Zap } from 'lucide-react';
 
+export type SlideElement = {
+  id:string;
+  kind:'text'|'image'|'icon';
+  content:string;
+  x:number;
+  y:number;
+  width:number;
+  fontSize:number;
+  color:string;
+};
+
 export type PresentationSlide = {
   id:string;
   type:'video'|'classic';
@@ -15,6 +26,7 @@ export type PresentationSlide = {
   icon:string;
   layout:'center'|'split'|'cover';
   template?:'cover'|'section'|'bullets'|'stats'|'conclusion';
+  elements?:SlideElement[];
 };
 
 export const createClassicSlide=(template:NonNullable<PresentationSlide['template']>='bullets',theme:'dark'|'light'='dark'):PresentationSlide=>{
@@ -26,7 +38,7 @@ export const createClassicSlide=(template:NonNullable<PresentationSlide['templat
     conclusion:{title:'Conclusion',subtitle:'À RETENIR',body:'Les enseignements principaux et les priorités de travail pour la suite.',icon:'star',layout:'cover' as const}
   };
   const palette=theme==='light'?{background:'#f3f6fa',accent:'#008db0',textColor:'#142438'}:{background:'#101d2d',accent:'#008db0',textColor:'#f8fafc'};
-  return {id:'slide-'+Math.random().toString(36).slice(2,10),type:'classic',template,...palette,...presets[template]};
+  return {id:'slide-'+Math.random().toString(36).slice(2,10),type:'classic',template,...palette,...presets[template],elements:[]};
 };
 
 export function PresentationSlideCanvas({slide,compact=false}:{slide:PresentationSlide;compact?:boolean}) {
@@ -43,5 +55,6 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
       </div>
       {slide.image&&<div className="v2-slide-image-wrap"><img src={slide.image} alt="Illustration de la diapositive"/></div>}
     </div>
+    {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
   </div>;
 }
