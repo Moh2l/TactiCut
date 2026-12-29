@@ -3026,3 +3026,67 @@
   .v2-ppt-toolbar{padding:4px 6px!important;gap:4px!important}
   .v2-ppt-toolbar button,.v2-ppt-toolbar-group>label{min-height:26px!important;padding:3px 6px!important}
 }
+
+
+/* Format de référence unique pour les diapositives classiques : 16:9,
+   identique au cadre vidéo, dans l'éditeur comme en projection. */
+.v2-ppt-canvas-wrap{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+}
+.v2-ppt-canvas{
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  aspect-ratio:16 / 9!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:hidden!important;
+}
+.v2-ppt-canvas>.v2-slide-canvas{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+.v2-presentation-classic-mode{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:min(96vw, calc((100vh - 190px) * 16 / 9))!important;
+  max-width:96vw!important;
+  aspect-ratio:16 / 9!important;
+  height:auto!important;
+  max-height:calc(100vh - 190px)!important;
+  margin:auto!important;
+}
+.v2-presentation-classic-mode>.v2-slide-canvas{
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+.v2-presentation-classic-preview{
+  width:min(100%, 900px)!important;
+  max-width:900px!important;
+  aspect-ratio:16 / 9!important;
+  margin:12px auto!important;
+}
+.v2-presentation-classic-preview>.v2-slide-canvas{
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+@media(max-width:900px){
+  .v2-ppt-canvas-wrap{padding:4px!important}
+  .v2-ppt-canvas{width:100%!important}
+  .v2-presentation-classic-mode{
+    width:min(96vw, calc((100vh - 170px) * 16 / 9))!important;
+    max-height:calc(100vh - 170px)!important;
+  }
+}
