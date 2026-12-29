@@ -3369,3 +3369,117 @@
   border-color:#159bd3!important;
   background:#159bd3!important;
 }
+
+
+/* Présentation vidéo — panneau de contenu compact, hiérarchisé et sans vide inutile. */
+@media(min-width:901px){
+  .v2-presentation-detail .v2-presentation-slide-editor{
+    height:auto!important;
+    min-height:0!important;
+    align-self:start!important;
+    overflow:visible!important;
+    display:flex!important;
+    flex-direction:column!important;
+    gap:11px!important;
+    padding:14px!important;
+    margin:0!important;
+    border:1px solid #2b435a!important;
+    border-radius:12px!important;
+    background:linear-gradient(180deg,#112337 0%,#0d1b2b 100%)!important;
+    box-shadow:0 8px 22px rgba(0,0,0,.14)!important;
+  }
+}
+.v2-presentation-slide-editor-head{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  min-height:32px!important;
+  padding:0 0 9px!important;
+  border-bottom:1px solid rgba(139,169,194,.17)!important;
+}
+.v2-presentation-slide-editor-head>b{
+  color:#eaf4fc!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  letter-spacing:.01em!important;
+}
+.v2-presentation-slide-editor-head label{
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  white-space:nowrap!important;
+  color:#91a9bf!important;
+  font-size:10px!important;
+  font-weight:650!important;
+}
+.v2-presentation-slide-editor-head select{
+  width:auto!important;
+  min-width:105px!important;
+  min-height:30px!important;
+  padding:5px 25px 5px 8px!important;
+  border-radius:7px!important;
+  font-size:11px!important;
+}
+.v2-presentation-slide-editor>label{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  color:#a9bfd2!important;
+  font-size:10px!important;
+  font-weight:700!important;
+}
+.v2-presentation-slide-editor>label input{
+  min-height:36px!important;
+  padding:8px 10px!important;
+  border-radius:7px!important;
+  background:#0a1928!important;
+  font-size:12px!important;
+}
+.v2-presentation-slide-editor>label textarea{
+  min-height:94px!important;
+  max-height:150px!important;
+  padding:9px 10px!important;
+  border-radius:7px!important;
+  background:#0a1928!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+.v2-presentation-format-toolbar{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin:0!important;
+  padding-top:10px!important;
+  border-top:1px solid rgba(139,169,194,.14)!important;
+}
+.v2-presentation-format-toolbar label{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+  min-width:0!important;
+  color:#91a9bf!important;
+  font-size:10px!important;
+  font-weight:650!important;
+}
+.v2-presentation-format-toolbar select,
+.v2-presentation-format-toolbar input{
+  min-height:33px!important;
+  padding:6px 8px!important;
+  border-radius:7px!important;
+  background:#0a1928!important;
+  font-size:11px!important;
+}
+.v2-presentation-format-toolbar input[type=color]{
+  width:100%!important;
+  min-height:33px!important;
+  padding:3px!important;
+  cursor:pointer!important;
+}
+@media(max-width:900px){
+  .v2-presentation-slide-editor{gap:10px!important;padding:12px!important}
+  .v2-presentation-slide-editor-head{align-items:center!important;flex-direction:row!important}
+  .v2-presentation-slide-editor-head label{width:auto!important;justify-content:flex-start!important}
+  .v2-presentation-slide-editor>label textarea{min-height:82px!important}
+  .v2-presentation-format-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
