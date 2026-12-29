@@ -60,7 +60,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
       </div>
       {slide.image&&<div className="v2-slide-image-wrap"><img src={slide.image} alt="Illustration de la diapositive"/></div>}
     </div>
-    {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
+    {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:(dragPreview?.id===element.id?dragPreview.x:element.x)+'%',top:(dragPreview?.id===element.id?dragPreview.y:element.y)+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
   </div>;
 }
 
@@ -75,6 +75,8 @@ type EditorProps={
 
 export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport}:EditorProps){
   const [selected,setSelected]=useState<string|null>(null);
+  const [dragPreview,setDragPreview]=useState<{id:string;x:number;y:number}|null>(null);
+  const dragPreviewRef=useRef<{id:string;x:number;y:number}|null>(null);
   const drag=useRef<{id:string;startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
@@ -85,14 +87,15 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const rect=canvas.current?.getBoundingClientRect();if(!rect)return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);setSelected(element.id);
     drag.current={id:element.id,startX:event.clientX,startY:event.clientY,x:element.x,y:element.y,rect};
+    const initial={id:element.id,x:element.x,y:element.y};dragPreviewRef.current=initial;setDragPreview(initial);
   };
   const moveDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
     const d=drag.current;if(!d)return;
     const x=Math.max(0,Math.min(96,d.x+(event.clientX-d.startX)/d.rect.width*100));
     const y=Math.max(0,Math.min(94,d.y+(event.clientY-d.startY)/d.rect.height*100));
-    onElementChange(d.id,{x,y});
+    const preview={id:d.id,x,y};dragPreviewRef.current=preview;setDragPreview(preview);
   };
-  const stopDrag=()=>{drag.current=null};
+  const stopDrag=()=>{const preview=dragPreviewRef.current;if(preview)onElementChange(preview.id,{x:preview.x,y:preview.y});drag.current=null;dragPreviewRef.current=null;setDragPreview(null)};
   return <div className="v2-presentation-editor">
     <div className="v2-ppt-toolbar">
       <div className="v2-ppt-toolbar-group">
