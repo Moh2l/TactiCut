@@ -3090,3 +3090,18 @@
     max-height:calc(100vh - 170px)!important;
   }
 }
+
+
+/* Éditeur de présentation : limiter le canevas à la hauteur visible
+   pour garder toute la diapositive 16:9 à l'écran sans défilement vertical. */
+@media(min-width:901px){
+  .v2-ppt-canvas{
+    width:min(100%, calc((100vh - 300px) * 16 / 9))!important;
+    max-width:100%!important;
+    flex:0 0 auto!important;
+  }
+  .v2-ppt-canvas-wrap{
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}
