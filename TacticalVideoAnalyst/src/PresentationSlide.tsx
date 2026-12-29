@@ -75,6 +75,7 @@ type EditorProps={
 
 export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport}:EditorProps){
   const [selected,setSelected]=useState<string|null>(null);
+  const [editing,setEditing]=useState(false);
   const [dragPreview,setDragPreview]=useState<{id:string;x:number;y:number}|null>(null);
   const dragPreviewRef=useRef<{id:string;x:number;y:number}|null>(null);
   const drag=useRef<{id:string;startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
@@ -137,7 +138,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
             {slide.image&&<div className="v2-slide-image-wrap"><img src={slide.image} alt="Illustration de la diapositive"/></div>}
           </div>
           {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
-            {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():<div contentEditable suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();e.currentTarget.focus();setSelected(element.id)}} onBlur={e=>onElementChange(element.id,{content:e.currentTarget.innerText})}>{element.content}</div>}
+            {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():<div contentEditable={editing&&selected===element.id} suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();setSelected(element.id);setEditing(true);e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false)}}>{element.content}</div>}
             {selected===element.id&&<span className="v2-ppt-selection-handle" aria-hidden="true"/>}
           </div>)}
         </div>
