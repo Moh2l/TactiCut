@@ -2794,3 +2794,27 @@
 .v2-sequence-time-card>.v2-timeline{
   min-height:75px!important;
 }
+
+
+/* Présentation commune : le filtre par match s'intègre à l'en-tête de la liste. */
+.v2-presentation-library-head>select{
+  min-width:140px;
+  max-width:210px;
+  padding:7px 28px 7px 10px;
+  border:1px solid #31546c;
+  border-radius:7px;
+  background:#0b1b2b;
+  color:#dcebf7;
+  font-size:11px;
+}
+@media(min-width:901px){
+  .v2-workspace-picker-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-width:900px;
+    margin-inline:auto;
+  }
+}
+@media(max-width:600px){
+  .v2-presentation-library-head{flex-wrap:wrap}
+  .v2-presentation-library-head>select{flex:1;min-width:100%}
+}
