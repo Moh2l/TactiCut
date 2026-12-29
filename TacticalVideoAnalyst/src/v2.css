@@ -3529,3 +3529,40 @@
   min-width:114px!important;
   flex:0 0 114px!important;
 }
+
+
+/* Présentation : séparer les réglages de thème et l'action d'ajout. */
+.v2-presentation-library-controls{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting{
+  display:grid!important;
+  grid-template-columns:58px minmax(0,1fr)!important;
+  align-items:center!important;
+  width:100%!important;
+  padding-bottom:9px!important;
+  border-bottom:1px solid rgba(139,169,194,.24)!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting select{
+  width:100%!important;
+  min-width:0!important;
+}
+.v2-presentation-library-controls .v2-presentation-add-wrap{
+  display:block!important;
+  width:100%!important;
+}
+.v2-presentation-library-controls .v2-presentation-add-wrap>button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.v2-presentation-slide-editor>.v2-presentation-editor-separator{
+  margin:0!important;
+}
