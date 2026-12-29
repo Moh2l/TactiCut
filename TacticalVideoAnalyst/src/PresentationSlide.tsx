@@ -102,8 +102,11 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       </div>
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Gras" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{bold:!selectedElement.bold})}><Bold size={17}/></button>
-        <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
+        <button type="button" title="Gras" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{bold:!selectedElement.bold})}><Bold size={17}/></button>
+        <button type="button" title="Italique" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{italic:!selectedElement.italic})}><Italic size={17}/></button>
+        <button type="button" title="Souligné" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{underline:!selectedElement.underline})}><Underline size={17}/></button>
+        <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement||selectedElement.kind!=='text'} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
+        <label title="Largeur de l’objet">Largeur %<input aria-label="Largeur de l’objet" type="number" min="5" max="100" value={selectedElement?.width||30} disabled={!selectedElement} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{width:Math.max(5,Math.min(100,Number(e.target.value)||5))})}/></label>
         <label title="Couleur du texte"><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
         <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
       </div>
