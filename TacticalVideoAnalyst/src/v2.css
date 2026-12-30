@@ -3855,3 +3855,5 @@
 @media(max-width:560px){
   .v2-presentation-insert-filters{grid-template-columns:1fr!important}
 }
+
+.v2-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
