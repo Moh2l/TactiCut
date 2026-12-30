@@ -136,6 +136,7 @@ export default function V2App(){
   const session=clipCapture.current;if(!session||session.finalizing)return;session.finalizing=true;
   notify('Finalisation du clip MP4 puis envoi sur le serveur…');
   try{
+   if(session.captureError)throw new Error('La piste vidéo a échoué pendant la capture : '+(session.captureError?.message||'erreur d’encodage'));
    session.videoSource.pause();session.audioSource?.pause();session.videoSource.close();session.audioSource?.close();
    await session.output.finalize();const buffer=session.output.target.buffer;
    if(!buffer||buffer.byteLength<1024)throw new Error('Le fichier MP4 finalisé est vide.');
@@ -179,11 +180,15 @@ export default function V2App(){
    const {Output,Mp4OutputFormat,BufferTarget,Quality,MediaStreamVideoTrackSource,MediaStreamAudioTrackSource}=await import('mediabunny');
    output=new Output({format:new Mp4OutputFormat({fastStart:'in-memory'}),target:new BufferTarget()});
    const videoSource=new MediaStreamVideoTrackSource(track,{codec:'avc',fullCodecString:'avc1.420028',quality:new Quality({bitrate:6000000}),latencyMode:'realtime',hardwareAcceleration:'prefer-software',transform:{width:1920,height:1080,fit:'contain',frameRate:30}});
+   // Consume encoder failures explicitly so a rejected video-source promise cannot
+   // escape the capture flow and leave a broken MP4 in the library.
+   let videoCaptureError:any=null;
+   videoSource.errorPromise?.catch((error:any)=>{videoCaptureError=error;const active=clipCapture.current;if(active?.clipId===c.id){active.captureError=error;void stopClipCapture()}});
    videoSource.pause();output.addVideoTrack(videoSource,{frameRate:30});
    let audioSource:any=null;const audioTrack=shared.getAudioTracks()[0];
    if(audioTrack){try{audioSource=new MediaStreamAudioTrackSource(audioTrack,{codec:'aac',quality:new Quality({bitrate:128000})});audioSource.pause();output.addAudioTrack(audioSource);audioSource.errorPromise.catch((e:any)=>console.warn('Audio de capture indisponible',e))}catch(e){console.warn('Piste audio ignorée',e);audioSource=null}}
    await output.start();
-   clipCapture.current={stream:shared,output,videoSource,audioSource,clipId:c.id,matchId:c.matchId,clip:c,start:c.start,end:c.end,started:false,finalizing:false,filename:safe(c.name)+'.mp4'};
+   clipCapture.current={stream:shared,output,videoSource,audioSource,clipId:c.id,matchId:c.matchId,clip:c,start:c.start,end:c.end,started:false,finalizing:false,captureError:videoCaptureError,filename:safe(c.name)+'.mp4'};
    captureStarted=true;loopClip.current=null;setLoopClipId(null);ytPlayer.current.pauseVideo();
    const warmup=Math.max(0,c.start-7.5);ytPlayer.current.seekTo(warmup,true);
    const deadline=Date.now()+10000;let positioned=false;
