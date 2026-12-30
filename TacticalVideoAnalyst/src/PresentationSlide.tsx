@@ -70,7 +70,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
     <div className="v2-slide-accent" style={{background:slide.accent}}/>
     <div className="v2-slide-inner">
       <div className="v2-slide-copy">
-        <div className="v2-slide-icon" style={{color:slide.accent}}><Icon/></div>
+        {slide.icon&&<div className="v2-slide-icon" style={{color:slide.accent}}><Icon/></div>}
         {slide.subtitle&&<div className="v2-slide-subtitle" style={{color:slide.accent}}>{slide.subtitle}</div>}
         <h1>{slide.title||'Titre de la diapositive'}</h1>
         {slide.body&&<p>{slide.body}</p>}
@@ -151,7 +151,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <div className="v2-ppt-icon-picker-wrap">
           <button type="button" title="Ajouter une icône" aria-label="Ajouter une icône" aria-expanded={showIconPicker} onClick={()=>setShowIconPicker(v=>!v)}><Target size={17}/></button>
         <button type="button" title="Ajouter un cadre" aria-label="Ajouter un cadre" onClick={()=>{onElementAdd('frame');setSelected(null)}}><Square size={17}/></button>
-          {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{onElementAdd('icon',name);setSelected(null);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
+          {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{if(selected==='core-icon')onSlideChange({icon:name});else if(selectedElement?.kind==='icon')onElementChange(selectedElement.id,{content:name});else onElementAdd('icon',name);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
         </div>
       </div>
       <div className="v2-ppt-toolbar-divider"/>
@@ -185,7 +185,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
           <div className="v2-slide-accent" style={{background:slide.accent}}/>
           <div className="v2-slide-inner">
             <div className="v2-slide-copy" style={{transform:`translate(${zonePreview?.kind==='copy'?zonePreview.x:slide.copyZoneX??0}%,${zonePreview?.kind==='copy'?zonePreview.y:slide.copyZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'copy')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag}>
-              <div className={'v2-slide-icon v2-ppt-selectable '+(selected==='core-icon'?'v2-ppt-core-selected':'')} style={{color:slide.accent}} onClick={e=>{e.stopPropagation();setSelected('core-icon')}} onPointerDown={e=>startCoreDrag(e,'icon')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{color:slide.accent,transform:coreTransform('icon')}}><SlideIcon/></div>
+              {slide.icon&&<div className={'v2-slide-icon v2-ppt-selectable '+(selected==='core-icon'?'v2-ppt-core-selected':'')} style={{color:slide.accent}} onClick={e=>{e.stopPropagation();setSelected('core-icon')}} onPointerDown={e=>startCoreDrag(e,'icon')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{color:slide.accent,transform:coreTransform('icon')}}><SlideIcon/></div>}
               <div className={'v2-slide-subtitle v2-ppt-editable v2-ppt-selectable '+(selected==='core-subtitle'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-subtitle')}} onPointerDown={e=>startCoreDrag(e,'subtitle')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('subtitle')}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}</div>
               <h1 className={'v2-ppt-editable v2-ppt-selectable '+(selected==='core-title'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-title')}} onPointerDown={e=>startCoreDrag(e,'title')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('title')}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
               <p className={'v2-ppt-editable v2-ppt-body v2-ppt-selectable '+(selected==='core-body'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-body')}} onPointerDown={e=>startCoreDrag(e,'body')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('body')}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}</p>
