@@ -67,7 +67,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
         <h1>{slide.title||'Titre de la diapositive'}</h1>
         {slide.body&&<p>{slide.body}</p>}
       </div>
-      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap">{slide.image?<img src={slide.image} alt="Illustration de la diapositive"/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
+      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" title="Double-cliquer pour importer ou remplacer l’image" onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive"/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
     </div>
     {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
   </div>;
@@ -80,15 +80,17 @@ type EditorProps={
   onElementRemove:(id:string)=>void;
   onElementAdd:(kind:SlideElement['kind'],content?:string)=>void;
   onImageImport:(file?:File)=>void;
+  onSlideImageImport:(file?:File)=>void;
 };
 
-export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport}:EditorProps){
+export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport,onSlideImageImport}:EditorProps){
   const [selected,setSelected]=useState<string|null>(null);
   const [editing,setEditing]=useState(false);
   const [dragPreview,setDragPreview]=useState<{id:string;x:number;y:number}|null>(null);
   const dragPreviewRef=useRef<{id:string;x:number;y:number}|null>(null);
   const drag=useRef<{id:string;startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
+  const slideImageInput=useRef<HTMLInputElement>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
   const SlideIcon=icons[slide.icon]||Target;
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
@@ -107,6 +109,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   };
   const stopDrag=()=>{const preview=dragPreviewRef.current;if(preview)onElementChange(preview.id,{x:preview.x,y:preview.y});drag.current=null;dragPreviewRef.current=null;setDragPreview(null)};
   return <div className="v2-presentation-editor">
+    <input ref={slideImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{onSlideImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/>
     <div className="v2-ppt-toolbar">
       <div className="v2-ppt-toolbar-group">
         <button type="button" title="Ajouter une zone de texte" onClick={()=>{onElementAdd('text');setSelected(null)}}><Type size={17}/><span>Texte</span></button>
