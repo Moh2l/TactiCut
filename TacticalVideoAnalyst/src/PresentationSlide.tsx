@@ -1,5 +1,5 @@
-import { useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Palette, Shield, Star, Target, Trash2, Trophy, Type, Underline, Users, Zap } from 'lucide-react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Move, Palette, Redo2, Shield, Star, Target, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
@@ -89,6 +89,15 @@ type EditorProps={
 export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport,onSlideImageImport}:EditorProps){
   const [selected,setSelected]=useState<string|null>(null);
   const [editing,setEditing]=useState(false);
+  const [moveMode,setMoveMode]=useState(false);
+  const [showIconPicker,setShowIconPicker]=useState(false);
+  const historyPast=useRef<PresentationSlide[]>([]);
+  const historyFuture=useRef<PresentationSlide[]>([]);
+  const lastSlide=useRef(JSON.stringify(slide));
+  const historyAction=useRef(false);
+  useEffect(()=>{const next=JSON.stringify(slide);if(next===lastSlide.current)return;if(historyAction.current){historyAction.current=false;lastSlide.current=next;return;}historyPast.current.push(JSON.parse(lastSlide.current));if(historyPast.current.length>80)historyPast.current.shift();historyFuture.current=[];lastSlide.current=next;},[slide]);
+  const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);onSlideChange(previous);};
+  const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);onSlideChange(next);};
   const [dragPreview,setDragPreview]=useState<{id:string;x:number;y:number}|null>(null);
   const dragPreviewRef=useRef<{id:string;x:number;y:number}|null>(null);
   const drag=useRef<{id:string;startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
@@ -100,6 +109,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
     if((event.target as HTMLElement).closest('[contenteditable="true"]'))return;
     const rect=canvas.current?.getBoundingClientRect();if(!rect)return;
+    if(!moveMode)return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);setSelected(element.id);
     drag.current={id:element.id,startX:event.clientX,startY:event.clientY,x:element.x,y:element.y,rect};
     const initial={id:element.id,x:element.x,y:element.y};dragPreviewRef.current=initial;setDragPreview(initial);
@@ -115,9 +125,18 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     <input ref={slideImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{onSlideImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/>
     <div className="v2-ppt-toolbar">
       <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Ajouter une zone de texte" onClick={()=>{onElementAdd('text');setSelected(null)}}><Type size={17}/><span>Texte</span></button>
-        <label title="Insérer une image"><ImagePlus size={17}/><span>Image</span><input type="file" accept="image/*" onChange={e=>{onImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
-        <button type="button" title="Ajouter une icône" onClick={()=>{onElementAdd('icon','target')}}><Target size={17}/><span>Icône</span></button>
+        <button type="button" title="Ajouter une zone de texte" aria-label="Ajouter du texte" onClick={()=>{onElementAdd('text');setSelected(null)}}><Type size={17}/></button>
+        <label title="Insérer une image" aria-label="Insérer une image"><ImagePlus size={17}/><input type="file" accept="image/*" onChange={e=>{onImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
+        <div className="v2-ppt-icon-picker-wrap">
+          <button type="button" title="Ajouter une icône" aria-label="Ajouter une icône" aria-expanded={showIconPicker} onClick={()=>setShowIconPicker(v=>!v)}><Target size={17}/></button>
+          {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{onElementAdd('icon',name);setSelected(null);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
+        </div>
+      </div>
+      <div className="v2-ppt-toolbar-divider"/>
+      <div className="v2-ppt-toolbar-group">
+        <button type="button" title="Déplacer les objets et les zones" aria-label="Déplacer les objets et les zones" className={moveMode?'active':''} aria-pressed={moveMode} onClick={()=>setMoveMode(v=>!v)}><Move size={17}/></button>
+        <button type="button" title="Annuler" aria-label="Annuler" disabled={!historyPast.current.length} onClick={undo}><Undo2 size={17}/></button>
+        <button type="button" title="Rétablir" aria-label="Rétablir" disabled={!historyFuture.current.length} onClick={redo}><Redo2 size={17}/></button>
       </div>
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
