@@ -3585,3 +3585,50 @@
 .v2-presentation-mode-body aside .v2-presentation-slide-text>span{
   display:inline!important;
 }
+
+
+/* Présentation : garder les commandes d'ajout accessibles pendant le défilement. */
+.v2-presentation-library{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+.v2-presentation-library-head{
+  position:sticky!important;
+  top:-14px!important;
+  z-index:50!important;
+  margin:-14px -14px 10px!important;
+  padding:14px 14px 10px!important;
+  background:#0d1b2a!important;
+  border-bottom:1px solid rgba(139,169,194,.18)!important;
+}
+.v2-presentation-add-menu{
+  z-index:100!important;
+  max-height:min(56vh,420px)!important;
+  overflow-y:auto!important;
+}
+@media(max-width:900px){
+  .v2-presentation-library{max-height:min(44vh,380px)!important;overflow-y:auto!important}
+  .v2-presentation-library-head{top:-14px!important}
+}
+
+/* Présentations : une seule colonne pleine largeur. */
+.v2-presentation-hub-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:10px!important;
+}
+.v2-presentation-hub-card{width:100%;box-sizing:border-box}
+.v2-presentation-delete{
+  color:#ffb5b5!important;
+  border-color:#69404a!important;
+  background:#321f29!important;
+}
+.v2-presentation-delete:hover{background:#512832!important;border-color:#a75a66!important}
+
+/* Mes matchs : accès rapide à la modification des informations. */
+.v2-match-card>.v2-icon-action{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  display:grid!important;place-items:center!important;
+}
+.v2-match-edit-help{display:block;color:#8ea8bd;font-size:11px;line-height:1.5;margin-top:7px}
