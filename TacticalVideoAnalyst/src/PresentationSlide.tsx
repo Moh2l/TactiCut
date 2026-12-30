@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Move, Palette, Redo2, Shield, Star, Target, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Move, Palette, Redo2, Shield, Star, Square, Target, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
-  kind:'text'|'image'|'icon';
+  kind:'text'|'image'|'icon'|'frame';
   content:string;
   x:number;
   y:number;
@@ -76,7 +76,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
       </div>
       {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap">{slide.image?<img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
     </div>
-    {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
+    {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.kind==='frame'?<span aria-hidden="true"/>:element.content}</div>)}
   </div>;
 }
 
@@ -113,8 +113,10 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const canvas=useRef<HTMLDivElement>(null);
   const slideImageInput=useRef<HTMLInputElement>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
+  const selectedCore=selected==='core-title'?'title':selected==='core-subtitle'?'subtitle':selected==='core-body'?'body':selected==='core-icon'?'icon':selected==='core-image'?'image':null;
   const SlideIcon=icons[slide.icon]||Target;
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
+  const removeSelected=()=>{if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null)};
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
     if((event.target as HTMLElement).closest('[contenteditable="true"]'))return;
     const rect=canvas.current?.getBoundingClientRect();if(!rect)return;
@@ -141,6 +143,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <label title="Insérer une image" aria-label="Insérer une image"><ImagePlus size={17}/><input type="file" accept="image/*" onChange={e=>{onImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
         <div className="v2-ppt-icon-picker-wrap">
           <button type="button" title="Ajouter une icône" aria-label="Ajouter une icône" aria-expanded={showIconPicker} onClick={()=>setShowIconPicker(v=>!v)}><Target size={17}/></button>
+        <button type="button" title="Ajouter un cadre" aria-label="Ajouter un cadre" onClick={()=>{onElementAdd('frame');setSelected(null)}}><Square size={17}/></button>
           {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{onElementAdd('icon',name);setSelected(null);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
         </div>
       </div>
@@ -165,7 +168,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <button type="button" title="Aligner à gauche" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:5})}><AlignLeft size={17}/></button>
         <button type="button" title="Centrer" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:35})}><AlignCenter size={17}/></button>
         <button type="button" title="Aligner à droite" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:68})}><AlignRight size={17}/></button>
-        <button type="button" title="Supprimer l’objet sélectionné" disabled={!selectedElement} onClick={()=>{if(selectedElement){onElementRemove(selectedElement.id);setSelected(null)}}}><Trash2 size={17}/></button>
+        <button type="button" title="Supprimer l’objet sélectionné" disabled={!selectedElement&&!selectedCore} onClick={removeSelected}><Trash2 size={17}/></button>
       </div>
       <div className="v2-ppt-toolbar-spacer"/>
     </div>
@@ -175,15 +178,15 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
           <div className="v2-slide-accent" style={{background:slide.accent}}/>
           <div className="v2-slide-inner">
             <div className="v2-slide-copy" style={{transform:`translate(${zonePreview?.kind==='copy'?zonePreview.x:slide.copyZoneX??0}%,${zonePreview?.kind==='copy'?zonePreview.y:slide.copyZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'copy')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag}>
-              <div className="v2-slide-icon" style={{color:slide.accent}}><SlideIcon/></div>
-              <div className="v2-slide-subtitle v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}</div>
-              <h1 className="v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
-              <p className="v2-ppt-editable v2-ppt-body" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}</p>
+              <div className={'v2-slide-icon v2-ppt-selectable '+(selected==='core-icon'?'v2-ppt-core-selected':'')} style={{color:slide.accent}} onClick={e=>{e.stopPropagation();setSelected('core-icon')}}><SlideIcon/></div>
+              <div className={'v2-slide-subtitle v2-ppt-editable v2-ppt-selectable '+(selected==='core-subtitle'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-subtitle')}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}</div>
+              <h1 className={'v2-ppt-editable v2-ppt-selectable '+(selected==='core-title'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-title')}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
+              <p className={'v2-ppt-editable v2-ppt-body v2-ppt-selectable '+(selected==='core-body'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-body')}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}</p>
             </div>
-            {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" style={{transform:`translate(${zonePreview?.kind==='image'?zonePreview.x:slide.imageZoneX??0}%,${zonePreview?.kind==='image'?zonePreview.y:slide.imageZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'image')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag} title="Double-cliquer pour importer ou remplacer l’image" onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
+            {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" style={{transform:`translate(${zonePreview?.kind==='image'?zonePreview.x:slide.imageZoneX??0}%,${zonePreview?.kind==='image'?zonePreview.y:slide.imageZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'image')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag} title="Cliquer pour sélectionner · Double-cliquer pour importer ou remplacer l’image" onClick={e=>{e.stopPropagation();setSelected('core-image')}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
           </div>
           {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
-            {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():<div contentEditable={editing&&selected===element.id} suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();setSelected(element.id);setEditing(true);e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false)}}>{element.content}</div>}
+            {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.kind==='frame'?<span aria-hidden="true"/>:<div contentEditable={editing&&selected===element.id} suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();setSelected(element.id);setEditing(true);e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false)}}>{element.content}</div>}
             {selected===element.id&&<span className="v2-ppt-selection-handle" aria-hidden="true"/>}
           </div>)}
         </div>
