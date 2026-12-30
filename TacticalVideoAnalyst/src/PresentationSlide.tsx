@@ -24,6 +24,9 @@ export type PresentationSlide = {
   subtitle:string;
   body:string;
   image?:string;
+  imageZoom?:number;
+  imagePositionX?:number;
+  imagePositionY?:number;
   background:string;
   accent:string;
   textColor:string;
@@ -67,7 +70,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
         <h1>{slide.title||'Titre de la diapositive'}</h1>
         {slide.body&&<p>{slide.body}</p>}
       </div>
-      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap">{slide.image?<img src={slide.image} alt="Illustration de la diapositive"/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
+      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap">{slide.image?<img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
     </div>
     {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
   </div>;
@@ -147,7 +150,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
               <h1 className="v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
               <p className="v2-ppt-editable v2-ppt-body" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}</p>
             </div>
-            {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" title="Double-cliquer pour importer ou remplacer l’image" onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive"/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
+            {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" title="Double-cliquer pour importer ou remplacer l’image" onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
           </div>
           {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
             {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():<div contentEditable={editing&&selected===element.id} suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();setSelected(element.id);setEditing(true);e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false)}}>{element.content}</div>}
@@ -156,6 +159,10 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         </div>
       </div>
     </div>
-
+    {slide.image&&<div className="v2-ppt-image-adjust">
+      <div className="v2-ppt-image-adjust-head"><b>Recadrage de l’image</b><button type="button" onClick={()=>onSlideChange({imageZoom:1,imagePositionX:50,imagePositionY:50})}>Réinitialiser</button></div>
+      <label><span>Zoom</span><input aria-label="Zoom de l’image" type="range" min="0.5" max="3" step="0.05" value={slide.imageZoom??1} onChange={e=>onSlideChange({imageZoom:Number(e.target.value)})}/><output>{Math.round((slide.imageZoom??1)*100)} %</output></label>
+      <label><span>Position horizontale</span><input aria-label="Position horizontale de l’image" type="range" min="0" max="100" step="1" value={slide.imagePositionX??50} onChange={e=>onSlideChange({imagePositionX:Number(e.target.value)})}/></label>
+      <label><span>Position verticale</span><input aria-label="Position verticale de l’image" type="range" min="0" max="100" step="1" value={slide.imagePositionY??50} onChange={e=>onSlideChange({imagePositionY:Number(e.target.value)})}/></label>
+    </div>}
   </div>;
-}
