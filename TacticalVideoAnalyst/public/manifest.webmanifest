@@ -1,0 +1,19 @@
+{
+  "name": "TactiCUT",
+  "short_name": "TactiCUT",
+  "description": "Studio d’analyse vidéo sportive et de tactique.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "icons": [
+    {
+      "src": "/icons/icon-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
