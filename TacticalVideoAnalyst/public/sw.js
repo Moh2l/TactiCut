@@ -1,8 +1,8 @@
-const CACHE_NAME = 'tacticut-shell-v1';
+const CACHE_NAME = 'tacticut-shell-v2';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const response = await fetch('/');
+    const response = await fetch('/', { cache: 'reload' });
     await cache.put('/', response.clone());
     const html = await response.text();
     const assets = [...html.matchAll(/(?:src|href)=[\"']([^\"']+\/assets\/[^\"']+)[\"']/g)].map(match => match[1]);
@@ -38,11 +38,14 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response.ok) cache.put(request, response.clone());
-      return response;
+      try {
+        // Always prefer the current deployment; use the cache only when offline.
+        const response = await fetch(request, { cache: 'reload' });
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return (await cache.match(request)) || Response.error();
+      }
     })());
   }
 });
