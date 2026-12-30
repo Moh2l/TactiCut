@@ -135,7 +135,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     </div>
     <div className="v2-ppt-canvas-wrap">
       <div className="v2-ppt-canvas" ref={canvas} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}}>
-        <div className={'v2-slide-canvas v2-slide-layout-'+slide.layout} style={{background:slide.background,color:slide.textColor}}>
+        <div className={'v2-slide-canvas v2-slide-layout-'+slide.layout+' v2-slide-template-'+(slide.template||'bullets')} style={{background:slide.background,color:slide.textColor}}>
           <div className="v2-slide-accent" style={{background:slide.accent}}/>
           <div className="v2-slide-inner">
             <div className="v2-slide-copy">
