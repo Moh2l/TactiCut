@@ -283,7 +283,7 @@ export default function V2App(){
     }})
    }catch(error){initialized=false;notify('Impossible d’initialiser le lecteur YouTube. Réessaie de charger le lien.');console.error('YouTube player initialization failed',error)}
   };
-  let script=document.querySelector<HTMLScriptElement>('script[data-youtube-api>');
+  let script=document.querySelector<HTMLScriptElement>('script[data-youtube-api]');
   if(!window.YT?.Player){if(!script){script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.dataset.youtubeApi='true';document.head.appendChild(script)}window.onYouTubeIframeAPIReady=init}
   poll=window.setInterval(init,150);init();
   return()=>{dead=true;window.clearInterval(poll);window.clearInterval(ytTimer.current);loopClip.current=null;setLoopClipId(null);ytPlayer.current?.destroy?.();ytPlayer.current=null;ytReady.current=false;if(mount?.parentElement=== (presentation?presentationYtHost.current:workspaceTab==='analyse'?analysisYtHost.current:ytHost.current))mount.parentElement.removeChild(mount)}
