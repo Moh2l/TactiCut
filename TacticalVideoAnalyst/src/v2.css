@@ -4066,3 +4066,126 @@
 .v2-ppt-canvas .v2-slide-free-element{touch-action:none}
 .v2-ppt-canvas .v2-slide-free-element[style]{cursor:default}
 .v2-ppt-canvas:has(.v2-slide-free-element:hover){cursor:default}
+
+
+/* Correctifs de composition : modèles comparaison, plan d'action et schéma tactique.
+   Les zones de titre et les blocs de contenu disposent de régions distinctes afin
+   d'éviter tout chevauchement, en aperçu comme dans l'éditeur et la présentation. */
+.v2-slide-template-comparison .v2-slide-inner{
+  display:block!important;
+  padding:6% 7% 5% 9%!important;
+}
+.v2-slide-template-comparison .v2-slide-copy{
+  position:absolute!important;
+  inset:5% 7% auto 9%!important;
+  width:84%!important;
+  max-width:none!important;
+  height:25%!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+.v2-slide-template-comparison .v2-slide-icon{margin-bottom:1%!important}
+.v2-slide-template-comparison .v2-slide-icon svg{width:clamp(15px,2vw,25px)!important;height:clamp(15px,2vw,25px)!important}
+.v2-slide-template-comparison .v2-slide-subtitle{margin-bottom:1%!important}
+.v2-slide-template-comparison .v2-slide-copy h1{font-size:clamp(19px,2.7vw,36px)!important;line-height:1.08!important;margin:0!important}
+.v2-slide-template-comparison .v2-slide-free-element{
+  z-index:3!important;
+  min-height:10%!important;
+  padding:1.2% 1.5%!important;
+  box-sizing:border-box!important;
+  line-height:1.35!important;
+  border-radius:9px!important;
+  background:rgba(127,151,177,.10)!important;
+  overflow-wrap:anywhere!important;
+}
+.v2-slide-template-comparison .v2-slide-free-element:nth-of-type(3),
+.v2-slide-template-comparison .v2-slide-free-element:nth-of-type(5){
+  border-top:3px solid #008db0!important;
+}
+.v2-slide-template-comparison .v2-slide-free-element:nth-of-type(4),
+.v2-slide-template-comparison .v2-slide-free-element:nth-of-type(6){
+  border-top:1px solid currentColor!important;
+}
+
+.v2-slide-template-three-panels .v2-slide-inner{
+  display:block!important;
+  padding:5% 7% 5% 9%!important;
+}
+.v2-slide-template-three-panels .v2-slide-copy{
+  position:absolute!important;
+  inset:5% 7% auto 9%!important;
+  width:84%!important;
+  height:27%!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+.v2-slide-template-three-panels .v2-slide-icon{margin-bottom:1%!important}
+.v2-slide-template-three-panels .v2-slide-icon svg{width:clamp(15px,2vw,25px)!important;height:clamp(15px,2vw,25px)!important}
+.v2-slide-template-three-panels .v2-slide-subtitle{margin-bottom:1%!important}
+.v2-slide-template-three-panels .v2-slide-copy h1{font-size:clamp(19px,2.8vw,38px)!important;line-height:1.08!important;margin:0!important}
+.v2-slide-template-three-panels .v2-slide-free-element{
+  top:42%!important;
+  min-height:31%!important;
+  max-height:43%!important;
+  padding:2% 1.5%!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  overflow-wrap:anywhere!important;
+  font-size:clamp(10px,1.35vw,18px)!important;
+  line-height:1.4!important;
+}
+.v2-slide-template-three-panels .v2-slide-free-element:nth-of-type(3){left:7%!important}
+.v2-slide-template-three-panels .v2-slide-free-element:nth-of-type(4){left:37%!important}
+.v2-slide-template-three-panels .v2-slide-free-element:nth-of-type(5){left:67%!important}
+
+.v2-slide-template-tactical-board .v2-slide-inner{
+  display:block!important;
+  padding:6% 7% 6% 9%!important;
+}
+.v2-slide-template-tactical-board .v2-slide-copy{
+  position:absolute!important;
+  left:9%!important;
+  top:9%!important;
+  width:39%!important;
+  max-width:39%!important;
+  height:48%!important;
+  justify-content:flex-start!important;
+  overflow:hidden!important;
+}
+.v2-slide-template-tactical-board .v2-slide-copy h1{font-size:clamp(19px,2.8vw,38px)!important;line-height:1.08!important}
+.v2-slide-template-tactical-board .v2-slide-copy p{
+  max-height:42%!important;
+  overflow:hidden!important;
+  font-size:clamp(10px,1.2vw,16px)!important;
+  line-height:1.35!important;
+}
+.v2-slide-template-tactical-board .v2-slide-image-wrap{
+  position:absolute!important;
+  right:7%!important;
+  top:22%!important;
+  width:42%!important;
+  height:58%!important;
+  max-width:42%!important;
+  max-height:58%!important;
+  margin:0!important;
+}
+.v2-slide-template-tactical-board .v2-slide-free-element{
+  z-index:3!important;
+  left:9%!important;
+  width:39%!important;
+  min-height:0!important;
+  padding:0!important;
+  line-height:1.35!important;
+  background:transparent!important;
+}
+.v2-slide-template-tactical-board .v2-slide-free-element:nth-of-type(3){top:68%!important}
+.v2-slide-template-tactical-board .v2-slide-free-element:nth-of-type(4){top:79%!important}
+@media(max-width:700px){
+  .v2-slide-template-comparison .v2-slide-free-element{font-size:clamp(8px,1.5vw,12px)!important}
+  .v2-slide-template-three-panels .v2-slide-free-element{font-size:clamp(8px,1.6vw,12px)!important}
+  .v2-slide-template-tactical-board .v2-slide-copy{height:48%!important}
+}
