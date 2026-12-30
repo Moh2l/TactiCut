@@ -3632,3 +3632,24 @@
   display:grid!important;place-items:center!important;
 }
 .v2-match-edit-help{display:block;color:#8ea8bd;font-size:11px;line-height:1.5;margin-top:7px}
+
+
+/* Mes présentations : boutons d'action compacts et cadres arrondis. */
+.v2-presentation-hub-card-actions .v2-presentation-delete,
+.v2-presentation-hub-card-actions .v2-presentation-play{
+  border-radius:9px!important;
+}
+.v2-presentation-hub-card-actions .v2-presentation-delete{
+  border:1px solid #69404a!important;
+  background:#321f29!important;
+  color:#ffb5b5!important;
+}
+.v2-presentation-hub-card-actions .v2-presentation-play{
+  border:1px solid #1288bd!important;
+  background:#1288bd!important;
+  color:#fff!important;
+}
+.v2-presentation-hub-card-actions .v2-presentation-play:hover:not(:disabled){
+  border-color:#159bd3!important;
+  background:#159bd3!important;
+}
