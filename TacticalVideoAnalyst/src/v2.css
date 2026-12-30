@@ -4230,3 +4230,14 @@
     font-size:11px!important;
   }
 }
+
+
+/* Éléments indépendants dans l'éditeur de diapositives. */
+.v2-ppt-canvas .v2-ppt-selectable{cursor:pointer;outline:1px dashed transparent;outline-offset:4px;border-radius:3px}
+.v2-ppt-canvas .v2-ppt-selectable:hover{outline-color:rgba(68,177,225,.55)}
+.v2-ppt-canvas .v2-ppt-core-selected{outline:2px solid #35b8ed!important;outline-offset:5px!important}
+.v2-ppt-canvas .v2-slide-free-frame{height:28%;min-height:72px;box-sizing:border-box;border:2px solid currentColor;border-radius:10px;background:rgba(22,143,197,.045);overflow:visible}
+.v2-ppt-canvas .v2-slide-free-frame>span{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
+.v2-ppt-canvas .v2-slide-free-element.selected{outline:2px solid #35b8ed!important;outline-offset:4px!important}
+.v2-ppt-canvas .v2-slide-free-frame.selected{border-color:#35b8ed!important;box-shadow:0 0 0 3px rgba(53,184,237,.12)}
+.v2-ppt-canvas .v2-slide-free-image img{width:100%;height:auto;max-height:100%;object-fit:contain;display:block}
