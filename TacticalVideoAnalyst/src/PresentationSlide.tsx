@@ -166,3 +166,4 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       <label><span>Position verticale</span><input aria-label="Position verticale de l’image" type="range" min="0" max="100" step="1" value={slide.imagePositionY??50} onChange={e=>onSlideChange({imagePositionY:Number(e.target.value)})}/></label>
     </div>}
   </div>;
+}
