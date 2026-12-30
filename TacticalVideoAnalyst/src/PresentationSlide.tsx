@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Palette, Shield, Star, Target, Trash2, Trophy, Type, Underline, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, ImagePlus, Palette, Shield, Star, Target, Trash2, Trophy, Type, Underline, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
@@ -29,22 +29,31 @@ export type PresentationSlide = {
   textColor:string;
   icon:string;
   layout:'center'|'split'|'cover';
-  template?:'cover'|'section'|'bullets'|'stats'|'conclusion';
+  template?:'cover'|'section'|'bullets'|'stats'|'conclusion'|'split-analysis'|'image-left'|'image-right'|'comparison'|'three-panels'|'quote'|'tactical-board';
   elements?:SlideElement[];
 };
 
 const icons:Record<string,any>={activity:Activity,flag:Flag,idea:Lightbulb,shield:Shield,star:Star,target:Target,trophy:Trophy,team:Users,energy:Zap};
 
 export const createClassicSlide=(template:NonNullable<PresentationSlide['template']>='bullets',theme:'dark'|'light'='dark'):PresentationSlide=>{
-  const presets={
-    cover:{title:'Titre de la présentation',subtitle:'ANALYSE DU MATCH',body:'Une phrase pour présenter le sujet et le contexte.',icon:'target',layout:'cover' as const},
-    section:{title:'Titre de la partie',subtitle:'PARTIE 01 · CONTEXTE',body:'Présente ici le thème de cette nouvelle partie.',icon:'flag',layout:'center' as const},
-    bullets:{title:'Points clés à retenir',subtitle:'SYNTHÈSE',body:'• Premier point à présenter\\n• Deuxième point à présenter\\n• Troisième point à présenter',icon:'activity',layout:'split' as const},
-    stats:{title:'Les chiffres clés',subtitle:'INDICATEURS DE PERFORMANCE',body:'12\\nActions positives\\n\\n78 %\\nRéussite\\n\\n5\\nSituations à corriger',icon:'trophy',layout:'center' as const},
-    conclusion:{title:'Conclusion',subtitle:'À RETENIR',body:'Les enseignements principaux et les priorités de travail pour la suite.',icon:'star',layout:'cover' as const}
+  const presets:Record<NonNullable<PresentationSlide['template']>,{title:string;subtitle:string;body:string;icon:string;layout:PresentationSlide['layout'];elements?:Array<{content:string;x:number;y:number;width:number;fontSize?:number;bold?:boolean}>}> = {
+    cover:{title:'Titre de la présentation',subtitle:'ANALYSE DU MATCH',body:'Une phrase pour présenter le sujet et le contexte.',icon:'target',layout:'cover'},
+    section:{title:'Titre de la partie',subtitle:'PARTIE 01 · CONTEXTE',body:'Présente ici le thème de cette nouvelle partie.',icon:'flag',layout:'center'},
+    bullets:{title:'Points clés à retenir',subtitle:'SYNTHÈSE',body:'• Premier point à présenter\n• Deuxième point à présenter\n• Troisième point à présenter',icon:'activity',layout:'split'},
+    stats:{title:'Les chiffres clés',subtitle:'INDICATEURS DE PERFORMANCE',body:'12\nActions positives\n\n78 %\nRéussite\n\n5\nSituations à corriger',icon:'trophy',layout:'center'},
+    conclusion:{title:'Conclusion',subtitle:'À RETENIR',body:'Les enseignements principaux et les priorités de travail pour la suite.',icon:'star',layout:'cover'},
+    'split-analysis':{title:'Analyse de la séquence',subtitle:'LECTURE TACTIQUE',body:'Décris ici le contexte et le comportement observé.',icon:'activity',layout:'split',elements:[{content:'POINTS FORTS',x:55,y:27,width:37,fontSize:19,bold:true},{content:'• Première observation\n• Deuxième observation\n• Impact sur le jeu',x:55,y:37,width:37,fontSize:16}]},
+    'image-left':{title:'Situation observée',subtitle:'IMAGE + ANALYSE',body:'Présente le contexte de la situation et son intérêt.',icon:'target',layout:'split'},
+    'image-right':{title:'Décryptage vidéo',subtitle:'SÉQUENCE CLÉ',body:'Explique ce que le groupe doit observer dans cette image.',icon:'activity',layout:'split'},
+    comparison:{title:'Comparer les deux options',subtitle:'AVANT / APRÈS',body:'',icon:'repeat',layout:'split',elements:[{content:'SITUATION INITIALE',x:8,y:37,width:38,fontSize:19,bold:true},{content:'• Organisation de départ\n• Problème identifié\n• Conséquence',x:8,y:48,width:38,fontSize:15},{content:'SITUATION CORRIGÉE',x:55,y:37,width:37,fontSize:19,bold:true},{content:'• Ajustement réalisé\n• Meilleur équilibre\n• Résultat attendu',x:55,y:48,width:37,fontSize:15}]},
+    'three-panels':{title:'Trois axes de progression',subtitle:'PLAN D’ACTION',body:'',icon:'target',layout:'center',elements:[{content:'01 · OBSERVER\nIdentifier les situations récurrentes.',x:7,y:40,width:26,fontSize:16,bold:true},{content:'02 · CORRIGER\nDéfinir le comportement attendu.',x:37,y:40,width:26,fontSize:16,bold:true},{content:'03 · RÉPÉTER\nAncrer les bons automatismes.',x:67,y:40,width:26,fontSize:16,bold:true}]},
+    quote:{title:'« La précision fait la différence. »',subtitle:'MESSAGE À RETENIR',body:'Ajoute ici une phrase forte, une consigne ou le principe de jeu à mémoriser.',icon:'idea',layout:'center'},
+    'tactical-board':{title:'Organisation collective',subtitle:'PRINCIPES DE JEU',body:'Décris les déplacements, les espaces à occuper et les relations entre joueurs.',icon:'team',layout:'split',elements:[{content:'REPÈRES CLÉS',x:8,y:68,width:38,fontSize:17,bold:true},{content:'Largeur · Profondeur · Couverture',x:8,y:78,width:38,fontSize:14}]}
   };
   const palette=theme==='light'?{background:'#f3f6fa',accent:'#008db0',textColor:'#142438'}:{background:'#101d2d',accent:'#008db0',textColor:'#f8fafc'};
-  return {id:'slide-'+Math.random().toString(36).slice(2,10),type:'classic',template,...palette,...presets[template],elements:[]};
+  const preset=presets[template]||presets.bullets;
+  const elements=(preset.elements||[]).map((e,index)=>({id:'element-'+Math.random().toString(36).slice(2,10)+'-'+index,kind:'text' as const,content:e.content,x:e.x,y:e.y,width:e.width,fontSize:e.fontSize||18,color:palette.textColor,bold:!!e.bold}));
+  return {id:'slide-'+Math.random().toString(36).slice(2,10),type:'classic',template,...palette,...preset,image:undefined,elements};
 };
 
 export function PresentationSlideCanvas({slide,compact=false}:{slide:PresentationSlide;compact?:boolean}) {
@@ -58,7 +67,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
         <h1>{slide.title||'Titre de la diapositive'}</h1>
         {slide.body&&<p>{slide.body}</p>}
       </div>
-      {slide.image&&<div className="v2-slide-image-wrap"><img src={slide.image} alt="Illustration de la diapositive"/></div>}
+      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap">{slide.image?<img src={slide.image} alt="Illustration de la diapositive"/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
     </div>
     {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',fontSize:element.fontSize+'px',color:element.color}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.content}</div>)}
   </div>;
