@@ -136,35 +136,51 @@ export default function V2App(){
  const validateVideoBlob=(blob:Blob):Promise<void>=>new Promise((resolve,reject)=>{const probe=document.createElement('video');probe.preload='auto';probe.muted=true;probe.playsInline=true;const url=URL.createObjectURL(blob);let settled=false;const finish=(error?:Error)=>{if(settled)return;settled=true;window.clearTimeout(timer);probe.onloadeddata=null;probe.onerror=null;probe.pause();probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url);if(error)reject(error);else resolve()};const timer=window.setTimeout(()=>finish(new Error('Le fichier vidéo ne fournit aucune image décodable dans le navigateur.')),10000);probe.onloadeddata=()=>{if(probe.videoWidth>0&&probe.videoHeight>0&&Number.isFinite(probe.duration)&&probe.duration>0.05)finish();else finish(new Error('Le fichier ne contient pas de piste vidéo lisible.'))};probe.onerror=()=>finish(new Error('Le navigateur ne parvient pas à décoder la vidéo générée.'));probe.src=url;probe.load()});
  const stopClipCapture=async()=>{
   const session=clipCapture.current;if(!session||session.finalizing)return;session.finalizing=true;
-  notify('Finalisation de la vidéo puis envoi sur le serveur…');
+  let uploadedPath:string|null=null;let finalized=false;
+  notify('Finalisation du MP4 puis envoi sécurisé sur le serveur…');
   try{
-   if(!session.started)throw new Error('La capture vidéo n’a pas démarré au point de début de la séquence.');
-   if(session.recorder.state!=='inactive')session.recorder.stop();
-   const blob:Blob=await session.finished;
-   if(session.captureError)throw new Error('Erreur du navigateur pendant la capture : '+(session.captureError?.message||'erreur inconnue'));
-   if(!blob?.size)throw new Error('Le navigateur a produit un fichier vidéo vide.');
+   if(!session.started)throw new Error('La capture n’a pas atteint le début de la séquence.');
+   session.videoSource.pause();session.audioSource?.pause();
+   session.videoSource.close();session.audioSource?.close();
+   await session.output.finalize();finalized=true;
+   const buffer=session.output.target.buffer;
+   if(!buffer||buffer.byteLength<1024)throw new Error('Le moteur vidéo n’a produit aucun fichier MP4 exploitable.');
+   const blob=new Blob([buffer],{type:'video/mp4'});
    await validateVideoBlob(blob);
-   if(!user||!supabase||!session.matchId)throw new Error('Connecte-toi et associe ce clip à un match pour le sauvegarder sur le serveur.');
-   if(blob.size>50*1024*1024)throw new Error('Le clip dépasse la limite actuelle de 50 Mo du stockage. Réduis sa durée puis réessaie.');
-   const ext=blob.type.includes('mp4')?'mp4':'webm';
-   const storagePath=user.id+'/'+session.matchId+'/'+session.clipId+'.'+ext;
-   const {error:uploadError}=await supabase.storage.from('tva-clips').upload(storagePath,blob,{upsert:true,contentType:blob.type||'video/webm'});
-   if(uploadError)throw uploadError;
+   if(!user||!supabase||!session.matchId)throw new Error('Connexion ou match manquant : le MP4 ne peut pas être envoyé.');
+   if(blob.size>50*1024*1024)throw new Error('Le MP4 dépasse la limite de stockage de 50 Mo. Réduis la durée de la séquence.');
+   const storagePath=user.id+'/'+session.matchId+'/'+session.clipId+'.mp4';
+   const {error:uploadError}=await supabase.storage.from('tva-clips').upload(storagePath,blob,{upsert:true,contentType:'video/mp4'});
+   if(uploadError)throw uploadError;uploadedPath=storagePath;
    const localUrl=URL.createObjectURL(blob);
    const saved:Clip={...session.clip,blob,url:localUrl,storagePath,status:'En ligne'};
    await saveClipMetadata(saved,true);
    setClips(old=>old.map(x=>x.id===saved.id?saved:x));
-   pendingClipPlayback.current={start:0,end:Math.max(0.1,saved.end-saved.start),standalone:true};
-   setFileUrl(old=>{if(old)URL.revokeObjectURL(old);return localUrl});
-   setFileName(saved.name);
-   setSource('file');
-   setCurrentTime(0);
-   setDuration(Math.max(0.1,saved.end-saved.start));
-   notify('Séquence enregistrée : le lecteur intégré affiche maintenant la vidéo capturée.');
+   storeClipBlob(saved.id,blob);
+   pendingClipPlayback.current={start:0,end:Math.max(.1,saved.end-saved.start),standalone:true};
+   setFileUrl(old=>{if(old?.startsWith('blob:'))URL.revokeObjectURL(old);return localUrl});
+   setFileName(saved.name);setSource('file');setCurrentTime(0);setDuration(Math.max(.1,saved.end-saved.start));
+   notify('MP4 enregistré et vérifié : le lecteur intégré charge maintenant la séquence.');
   }catch(e:any){
-   console.error('Enregistrement du clip :',e);
-   notify('Échec de la capture : '+(e?.message||'erreur inconnue')+'. Aucun fichier invalide n’a été envoyé.');
-  }finally{session.stream.getTracks().forEach((t:MediaStreamTrack)=>t.stop());clipCapture.current=null;setCaptureClipId(null)}
+   console.error('Finalisation / enregistrement MP4 :',e);
+   if(uploadedPath&&supabase){try{await supabase.storage.from('tva-clips').remove([uploadedPath])}catch(removeError){console.warn('Nettoyage du MP4 incomplet',removeError)}}
+   const buffer=session.output?.target?.buffer;
+   if(finalized&&buffer?.byteLength>1024){
+    try{
+     const blob=new Blob([buffer],{type:'video/mp4'});await validateVideoBlob(blob);
+     const localUrl=URL.createObjectURL(blob);storeClipBlob(session.clipId,blob);
+     const local:Clip={...session.clip,blob,url:localUrl,status:'MP4 local · envoi à réessayer'};
+     setClips(old=>old.map(x=>x.id===local.id?local:x));
+     pendingClipPlayback.current={start:0,end:Math.max(.1,local.end-local.start),standalone:true};
+     setFileUrl(old=>{if(old?.startsWith('blob:'))URL.revokeObjectURL(old);return localUrl});
+     setFileName(local.name);setSource('file');setCurrentTime(0);setDuration(Math.max(.1,local.end-local.start));
+     notify('MP4 créé et lisible localement, mais synchronisation impossible : '+(e?.message||'erreur inconnue')+'. Le fichier reste disponible pour réessayer.');
+    }catch(validationError:any){notify('Échec de la capture : '+(validationError?.message||e?.message||'MP4 illisible')+'. Aucun fichier invalide n’a été enregistré.')}
+   }else notify('Échec de la capture : '+(e?.message||'erreur inconnue')+'. Aucun fichier vidéo invalide n’a été envoyé.');
+  }finally{
+   if(!finalized){try{await session.output?.cancel()}catch{}}
+   session.stream.getTracks().forEach((t:MediaStreamTrack)=>t.stop());clipCapture.current=null;setCaptureClipId(null);
+  }
  };
  const startClipCapture=async(c:Clip)=>{
   if(clipCaptureStarting.current||clipCapture.current)return;
@@ -172,44 +188,45 @@ export default function V2App(){
   if(!c.matchId){notify('Ce clip doit être associé à un match avant son enregistrement.');return}
   if(c.source!=='youtube'||!playerWrap.current){notify('Cette capture est disponible pour les séquences YouTube.');return}
   if(!c.youtubeId||c.youtubeId!==youtubeId){notify('Charge d’abord la vidéo YouTube correspondant à cette séquence.');return}
-  if(!navigator.mediaDevices?.getDisplayMedia||typeof MediaRecorder==='undefined'){notify('Le navigateur ne permet pas la capture vidéo nécessaire. Utilise Chrome ou Edge récent sur ordinateur.');return}
-  if(!(window as any).CropTarget||typeof (window as any).CropTarget.fromElement!=='function'){notify('La capture recadrée nécessite Chrome ou Edge récent sur ordinateur.');return}
+  if(!navigator.mediaDevices?.getDisplayMedia){notify('Le navigateur ne permet pas la capture d’écran vidéo. Utilise Chrome ou Edge récent sur ordinateur.');return}
+  if(!(window as any).CropTarget||typeof (window as any).CropTarget.fromElement!=='function'){notify('Le recadrage du lecteur nécessite Chrome ou Edge récent sur ordinateur.');return}
   clipCaptureStarting.current=true;setCaptureClipId(c.id);
-  let shared:MediaStream|null=null;let output:any=null;let captureStarted=false;
+  let shared:MediaStream|null=null;let output:any=null;let videoSource:any=null;let audioSource:any=null;let captureStarted=false;
   try{
-   notify('Dans le sélecteur Chrome, choisis « Cet onglet » : l’onglet TactiCUT qui affiche déjà le lecteur YouTube. Ne sélectionne pas youtube.com dans un autre onglet. Active le partage audio si proposé.');
-   // Open the browser's screen-share picker immediately from the click gesture.
+   notify('Dans le sélecteur Chrome, choisis « Cet onglet » : l’onglet TactiCUT qui affiche le lecteur YouTube. Active le partage audio si proposé.');
    shared=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30,max:60}},audio:true,preferCurrentTab:true} as any);
    const track=shared.getVideoTracks()[0];if(!track)throw new Error('Aucune piste vidéo sélectionnée.');
    const playerDeadline=Date.now()+12000;
    while(Date.now()<playerDeadline&&(!ytReady.current||!ytPlayer.current))await new Promise(r=>setTimeout(r,60));
-   if(!ytReady.current||!ytPlayer.current)throw new Error('Le lecteur YouTube est encore en cours de chargement. Relance la capture.');
-   if(c.youtubeId!==youtubeId)throw new Error('La vidéo YouTube active ne correspond plus à ce clip.');
-   try{const CropTargetApi=(window as any).CropTarget;if(!CropTargetApi?.fromElement||typeof (track as any).cropTo!=='function')throw new Error('La capture recadrée du lecteur nécessite Chrome ou Edge sur ordinateur.');const target=await CropTargetApi.fromElement(playerWrap.current);await (track as any).cropTo(target)}catch(cropError){console.error('Region Capture impossible :',cropError);throw new Error('Chrome ne partage pas l’onglet TactiCUT courant. Dans le sélecteur de partage, choisis « Cet onglet » (TactiCUT), pas un autre onglet ni une fenêtre. Relance ensuite la capture.')}
-   const supportedTypes=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].filter(type=>MediaRecorder.isTypeSupported(type));
-   const recorderOptions:MediaRecorderOptions={videoBitsPerSecond:6000000,audioBitsPerSecond:128000};
-   if(supportedTypes.length)recorderOptions.mimeType=supportedTypes[0];
-   const recorder=new MediaRecorder(shared,recorderOptions);
-   const chunks:Blob[]=[];
-   let resolveFinished:(blob:Blob)=>void=()=>{};
-   let rejectFinished:(error:Error)=>void=()=>{};
-   const finished=new Promise<Blob>((resolve,reject)=>{resolveFinished=resolve;rejectFinished=reject});
-   recorder.ondataavailable=(event)=>{if(event.data?.size)chunks.push(event.data)};
-   recorder.onstop=()=>resolveFinished(new Blob(chunks,{type:recorder.mimeType||'video/webm'}));
-   recorder.onerror=(event:any)=>{const error=event?.error||new Error('MediaRecorder a rencontré une erreur.');const active=clipCapture.current;if(active?.clipId===c.id)active.captureError=error;rejectFinished(error)};
-   clipCapture.current={stream:shared,recorder,chunks,finished,clipId:c.id,matchId:c.matchId,clip:c,start:c.start,end:c.end,started:false,finalizing:false,captureError:null};
+   if(!ytReady.current||!ytPlayer.current)throw new Error('Le lecteur YouTube n’est pas prêt. Relance la capture.');
+   if(c.youtubeId!==youtubeId)throw new Error('La vidéo YouTube active ne correspond plus à cette séquence.');
+   const CropTargetApi=(window as any).CropTarget;
+   if(!CropTargetApi?.fromElement||typeof (track as any).cropTo!=='function')throw new Error('Le navigateur ne prend pas en charge le recadrage du lecteur.');
+   try{const target=await CropTargetApi.fromElement(playerWrap.current);await (track as any).cropTo(target)}
+   catch(cropError){console.error('Region Capture impossible :',cropError);throw new Error('Choisis bien « Cet onglet » TactiCUT dans le sélecteur de partage, et non un autre onglet ou une fenêtre.')}
+
+   const {Output,Mp4OutputFormat,BufferTarget,Quality,MediaStreamVideoTrackSource,MediaStreamAudioTrackSource}=await import('mediabunny');
+   output=new Output({format:new Mp4OutputFormat({fastStart:'in-memory'}),target:new BufferTarget()});
+   videoSource=new MediaStreamVideoTrackSource(track,{codec:'avc',fullCodecString:'avc1.420028',quality:new Quality({bitrate:6000000}),latencyMode:'realtime',hardwareAcceleration:'prefer-software',transform:{width:1920,height:1080,fit:'contain',frameRate:30}});
+   videoSource.pause();output.addVideoTrack(videoSource,{frameRate:30});
+   const audioTrack=shared.getAudioTracks()[0];
+   if(audioTrack){try{audioSource=new MediaStreamAudioTrackSource(audioTrack,{codec:'aac',quality:new Quality({bitrate:128000})});audioSource.pause();output.addAudioTrack(audioSource);audioSource.errorPromise.catch((e:any)=>console.warn('Piste audio de capture indisponible',e))}catch(e){console.warn('Piste audio ignorée',e);audioSource=null}}
+   await output.start();
+   clipCapture.current={stream:shared,output,videoSource,audioSource,clipId:c.id,matchId:c.matchId,clip:c,start:c.start,end:c.end,started:false,finalizing:false};
    captureStarted=true;loopClip.current=null;setLoopClipId(null);ytPlayer.current.pauseVideo();
    const warmup=Math.max(0,c.start-7.5);ytPlayer.current.seekTo(warmup,true);
    const deadline=Date.now()+10000;let positioned=false;
-   while(Date.now()<deadline){if(Math.abs((ytPlayer.current.getCurrentTime?.()||0)-warmup)<=0.35){positioned=true;break}await new Promise(r=>setTimeout(r,60))}
+   while(Date.now()<deadline){if(Math.abs((ytPlayer.current.getCurrentTime?.()||0)-warmup)<=.35){positioned=true;break}await new Promise(r=>setTimeout(r,60))}
    if(!positioned)throw new Error('Le lecteur YouTube n’a pas atteint le point de prélecture.');
-   ytPlayer.current.playVideo();notify('Capture armée : enregistrement automatique au début de la séquence.');
+   ytPlayer.current.playVideo();notify('Capture prête : le MP4 démarre automatiquement au début exact de la séquence.');
    track.addEventListener('ended',()=>{if(clipCapture.current)void stopClipCapture()},{once:true});
   }catch(e:any){
-   console.error('Capture MP4 du clip :',e);
-   if(!captureStarted){try{await output?.cancel()}catch{};shared?.getTracks().forEach(t=>t.stop());clipCapture.current=null;setCaptureClipId(null)}
-   else{const active=clipCapture.current;if(active?.clipId===c.id){try{if(active.recorder?.state!=='inactive')active.recorder.stop()}catch{};shared?.getTracks().forEach(t=>t.stop());clipCapture.current=null;setCaptureClipId(null)}}
-   if(e?.name==='NotAllowedError')notify('Capture annulée ou partage d’écran refusé.');else notify('Impossible de préparer la capture : '+(e?.message||'erreur inconnue'));
+   console.error('Préparation de la capture MP4 :',e);
+   if(!captureStarted){
+    try{videoSource?.close()}catch{}try{audioSource?.close()}catch{}try{await output?.cancel()}catch{}
+    shared?.getTracks().forEach((t:MediaStreamTrack)=>t.stop());clipCapture.current=null;setCaptureClipId(null);
+    notify(e?.name==='NotAllowedError'?'Capture annulée ou partage d’écran refusé.':'Impossible de préparer la capture : '+(e?.message||'erreur inconnue'));
+   }else if(clipCapture.current?.clipId===c.id){await stopClipCapture()}
   }finally{clipCaptureStarting.current=false}
  };
  const exportYoutubeClip=async(c:Clip)=>{
@@ -233,7 +250,7 @@ export default function V2App(){
  finally{setBusy(false);setExportProgress(0)}
 };
  const loadYoutube=()=>{const m=youtubeUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/))([\w-]{11})/);if(!m){notify('Lien YouTube non reconnu.');return}setYoutubeId(m[1]);setSource('youtube');setInPoint(null);setOutPoint(null);if(activeMatchId)setMatches(v=>v.map(x=>x.id===activeMatchId?{...x,source:'youtube',youtubeUrl,youtubeId:m[1]}:x))};
- useEffect(()=>{if(source!=='youtube'||!youtubeId||!['sequencage','analyse'].includes(workspaceTab))return;let dead=false;let poll:number|undefined;const init=()=>{const host=presentation?presentationYtHost.current:workspaceTab==='analyse'?analysisYtHost.current:ytHost.current;if(dead||!window.YT?.Player||!host)return;window.clearInterval(poll);ytPlayer.current?.destroy?.();ytPlayer.current=new window.YT.Player(host,{width:'100%',height:'100%',videoId:youtubeId,playerVars:{playsinline:1,rel:0,iv_load_policy:3,enablejsapi:1,origin:window.location.origin},events:{onReady:(e:any)=>{ytReady.current=true;const pending=pendingClipPlayback.current;if(pending?.start!==undefined){setDuration(pending.end-pending.start);e.target.seekTo(pending.start,true);e.target.playVideo();pendingClipPlayback.current=null}else setDuration(e.target.getDuration()||0);window.clearInterval(ytTimer.current);ytTimer.current=window.setInterval(()=>{if(ytPlayer.current){const now=ytPlayer.current.getCurrentTime?.()||0;setCurrentTime(now);if(workspaceTab!=='analyse')setDuration(ytPlayer.current.getDuration?.()||0);const capture=clipCapture.current;if(capture&&!capture.finalizing){if(!capture.started&&now>=capture.start){try{capture.recorder.start(250);capture.started=true;setNotice('')}catch(error:any){capture.captureError=error;void stopClipCapture()}}if(now>=capture.end){ytPlayer.current.pauseVideo();void stopClipCapture()}}const active=loopClip.current;if(active&&now>=active.end-0.18){ytPlayer.current.seekTo(active.start,true);ytPlayer.current.playVideo()}}},250)},onError:(e:any)=>{ytReady.current=false;pendingClipPlayback.current=null;notify('YouTube ne peut pas lire cette vidéo (erreur '+e.data+'). Vérifie que le live est disponible et que son intégration est autorisée.')}}})};let script=document.querySelector<HTMLScriptElement>('script[data-youtube-api]');if(!window.YT?.Player){if(!script){script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.dataset.youtubeApi='true';document.head.appendChild(script)}window.onYouTubeIframeAPIReady=init}poll=window.setInterval(init,150);init();return()=>{dead=true;window.clearInterval(poll);window.clearInterval(ytTimer.current);loopClip.current=null;setLoopClipId(null);ytPlayer.current?.destroy?.();ytPlayer.current=null;ytReady.current=false}},[source,youtubeId,workspaceTab,presentation]);
+ useEffect(()=>{if(source!=='youtube'||!youtubeId||!['sequencage','analyse'].includes(workspaceTab))return;let dead=false;let poll:number|undefined;const init=()=>{const host=presentation?presentationYtHost.current:workspaceTab==='analyse'?analysisYtHost.current:ytHost.current;if(dead||!window.YT?.Player||!host)return;window.clearInterval(poll);ytPlayer.current?.destroy?.();ytPlayer.current=new window.YT.Player(host,{width:'100%',height:'100%',videoId:youtubeId,playerVars:{playsinline:1,rel:0,iv_load_policy:3,enablejsapi:1,origin:window.location.origin},events:{onReady:(e:any)=>{ytReady.current=true;const pending=pendingClipPlayback.current;if(pending?.start!==undefined){setDuration(pending.end-pending.start);e.target.seekTo(pending.start,true);e.target.playVideo();pendingClipPlayback.current=null}else setDuration(e.target.getDuration()||0);window.clearInterval(ytTimer.current);ytTimer.current=window.setInterval(()=>{if(ytPlayer.current){const now=ytPlayer.current.getCurrentTime?.()||0;setCurrentTime(now);if(workspaceTab!=='analyse')setDuration(ytPlayer.current.getDuration?.()||0);const capture=clipCapture.current;if(capture&&!capture.finalizing){if(!capture.started&&now>=capture.start){try{capture.started=true;capture.videoSource.resume();capture.audioSource?.resume();setNotice('')}catch(error:any){capture.captureError=error;void stopClipCapture()}}if(now>=capture.end){ytPlayer.current.pauseVideo();void stopClipCapture()}}const active=loopClip.current;if(active&&now>=active.end-0.18){ytPlayer.current.seekTo(active.start,true);ytPlayer.current.playVideo()}}},250)},onError:(e:any)=>{ytReady.current=false;pendingClipPlayback.current=null;notify('YouTube ne peut pas lire cette vidéo (erreur '+e.data+'). Vérifie que le live est disponible et que son intégration est autorisée.')}}})};let script=document.querySelector<HTMLScriptElement>('script[data-youtube-api]');if(!window.YT?.Player){if(!script){script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.dataset.youtubeApi='true';document.head.appendChild(script)}window.onYouTubeIframeAPIReady=init}poll=window.setInterval(init,150);init();return()=>{dead=true;window.clearInterval(poll);window.clearInterval(ytTimer.current);loopClip.current=null;setLoopClipId(null);ytPlayer.current?.destroy?.();ytPlayer.current=null;ytReady.current=false}},[source,youtubeId,workspaceTab,presentation]);
  const finishPendingClipPlayback=()=>{const pending=pendingClipPlayback.current;if(!pending)return;const targetVideo=workspaceTab==='analyse'?analysisVideo.current:workspaceTab==='presentation'?(presentation?presentationVideo.current:presentationPreviewVideo.current):video.current;if(source==='file'&&targetVideo&&targetVideo.readyState>=1){pendingClipPlayback.current=null;const player=targetVideo;const start=pending.standalone?0:pending.start;try{player.currentTime=start;setCurrentTime(start);if(pending.standalone)setDuration(Number.isFinite(player.duration)?player.duration:pending.end);void player.play().catch(()=>notify('Lecture impossible : vérifie que la vidéo est bien chargée.'))}catch{pendingClipPlayback.current=pending}}else if(source==='youtube'&&ytReady.current&&ytPlayer.current){pendingClipPlayback.current=null;ytPlayer.current.seekTo(pending.start,true);ytPlayer.current.playVideo()}};
  const playClip=async(c:Clip)=>{loopClip.current=null;setLoopClipId(null);
   try{
