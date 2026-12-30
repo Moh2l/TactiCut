@@ -3862,3 +3862,45 @@
 /* En-tête : utiliser le symbole blanc seul, sans pastille colorée. */
 .v2-brand .v2-logo{background:transparent!important;border-radius:0!important;overflow:visible}
 .v2-brand .v2-logo img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Modèles de présentation enrichis : compositions éditoriales et tactiques */
+.v2-slide-image-placeholder{width:100%;height:100%;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1.5px dashed currentColor;border-radius:12px;opacity:.62;background:rgba(127,151,177,.08);text-align:center;padding:12px;box-sizing:border-box}
+.v2-slide-image-placeholder svg{width:clamp(22px,3vw,42px);height:clamp(22px,3vw,42px);stroke-width:1.5}
+.v2-slide-image-placeholder span{font-size:clamp(10px,1.25vw,16px);font-weight:850;letter-spacing:.13em}
+.v2-slide-image-placeholder small{font-size:clamp(8px,.85vw,11px);max-width:85%;line-height:1.4}
+.v2-slide-template-split-analysis:after{content:"";position:absolute;z-index:0;top:17%;bottom:16%;left:51%;width:1px;background:currentColor;opacity:.22}
+.v2-slide-template-split-analysis .v2-slide-inner{padding-right:7%;gap:5%}
+.v2-slide-template-split-analysis .v2-slide-copy{max-width:44%}
+.v2-slide-template-split-analysis .v2-slide-free-element{z-index:2}
+.v2-slide-template-image-left .v2-slide-inner{flex-direction:row-reverse}
+.v2-slide-template-image-left .v2-slide-copy,.v2-slide-template-image-right .v2-slide-copy{flex:1 1 48%;max-width:48%}
+.v2-slide-template-image-left .v2-slide-image-wrap,.v2-slide-template-image-right .v2-slide-image-wrap{flex:0 1 46%;max-width:46%;height:70%;max-height:70%}
+.v2-slide-template-image-left .v2-slide-image-wrap img,.v2-slide-template-image-right .v2-slide-image-wrap img{width:100%;height:100%;object-fit:cover}
+.v2-slide-template-comparison:after{content:"";position:absolute;top:27%;bottom:13%;left:50%;width:1px;background:currentColor;opacity:.24}
+.v2-slide-template-comparison .v2-slide-inner{align-items:flex-start;padding-top:8%;padding-bottom:8%}
+.v2-slide-template-comparison .v2-slide-copy{max-width:100%;width:100%;align-items:center;text-align:center}
+.v2-slide-template-comparison .v2-slide-copy h1{font-size:clamp(22px,3.3vw,42px)}
+.v2-slide-template-comparison .v2-slide-copy p{display:none}
+.v2-slide-template-three-panels .v2-slide-inner{align-items:flex-start;padding-top:8%}
+.v2-slide-template-three-panels .v2-slide-copy{align-items:center;text-align:center;width:100%}
+.v2-slide-template-three-panels .v2-slide-copy h1{font-size:clamp(22px,3.4vw,44px)}
+.v2-slide-template-three-panels .v2-slide-copy p{display:none}
+.v2-slide-template-three-panels .v2-slide-free-element{z-index:3;min-height:26%;padding:2.1%;border:1px solid currentColor;border-radius:12px;background:rgba(127,151,177,.1);line-height:1.5;white-space:pre-line}
+.v2-slide-template-three-panels .v2-slide-free-element:nth-of-type(2){border-top:3px solid #008db0}
+.v2-slide-template-three-panels .v2-slide-free-element:nth-of-type(3){border-top:3px solid #35a9e4}
+.v2-slide-template-three-panels .v2-slide-free-element:nth-of-type(4){border-top:3px solid #7c8da3}
+.v2-slide-template-quote .v2-slide-inner{justify-content:center;text-align:center}
+.v2-slide-template-quote .v2-slide-copy{align-items:center;max-width:82%}
+.v2-slide-template-quote .v2-slide-copy h1{font-size:clamp(30px,5vw,66px);line-height:1.12}
+.v2-slide-template-quote .v2-slide-copy p{font-size:clamp(14px,2vw,25px);max-width:800px}
+.v2-slide-template-tactical-board .v2-slide-inner{align-items:flex-start;padding-top:10%}
+.v2-slide-template-tactical-board .v2-slide-copy{max-width:48%}
+.v2-slide-template-tactical-board .v2-slide-image-wrap{flex:0 1 43%;max-width:43%;height:60%;max-height:60%;margin-top:5%}
+.v2-slide-template-tactical-board .v2-slide-image-wrap img{width:100%;height:100%;object-fit:contain}
+.v2-slide-template-tactical-board .v2-slide-free-element{z-index:2}
+.v2-slide-template-tactical-board .v2-slide-free-element:nth-last-child(2){font-weight:850;letter-spacing:.1em}
+@media(max-width:700px){
+ .v2-slide-template-split-analysis .v2-slide-inner{gap:3%;padding-right:5%}
+ .v2-slide-template-image-left .v2-slide-inner,.v2-slide-template-image-right .v2-slide-inner{gap:3%}
+ .v2-slide-template-three-panels .v2-slide-free-element{padding:1.2%;font-size:clamp(8px,1.8vw,12px)!important}
+}
