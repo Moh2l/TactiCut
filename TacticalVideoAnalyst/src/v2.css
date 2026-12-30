@@ -3688,3 +3688,131 @@
   .v2-presentation-insert-choices{grid-template-columns:1fr}
   .v2-presentation-insert-choices>button{min-height:125px}
 }
+
+
+/* Fenêtre d'insertion : modèles sur une seule ligne et aperçu intégré sans défilement. */
+.v2-presentation-insert-dialog:has(.v2-presentation-template-tabs){
+  width:min(900px,calc(100vw - 40px))!important;
+  max-width:900px!important;
+  max-height:calc(100dvh - 32px)!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+.v2-presentation-template-tabs{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  width:100%!important;
+  margin:12px 0 0!important;
+}
+.v2-presentation-template-tabs button{
+  min-width:0!important;
+  min-height:42px!important;
+  padding:7px 5px!important;
+  border:1px solid #344d65!important;
+  border-radius:8px!important;
+  background:#13263a!important;
+  color:#dce9f5!important;
+  font-size:clamp(10px,1.15vw,13px)!important;
+  font-weight:650!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+}
+.v2-presentation-template-tabs button.active,
+.v2-presentation-template-tabs button:hover{
+  border-color:#168fc5!important;
+  background:rgba(22,143,197,.2)!important;
+  color:#78d1f6!important;
+}
+.v2-presentation-template-preview{
+  min-height:0!important;
+  flex:1 1 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  margin:12px 0 0!important;
+  padding:12px 0 0!important;
+  overflow:hidden!important;
+}
+.v2-presentation-template-preview .v2-presentation-classic-preview{
+  width:min(100%,calc((100dvh - 230px)*16/9))!important;
+  max-width:760px!important;
+  max-height:calc(100dvh - 230px)!important;
+  margin:0 auto!important;
+  flex:0 1 auto!important;
+}
+.v2-presentation-template-preview .v2-slide-canvas{
+  width:100%!important;
+  height:auto!important;
+  max-height:calc(100dvh - 230px)!important;
+  aspect-ratio:16/9!important;
+}
+.v2-presentation-template-preview>.v2-edit-save{
+  flex:0 0 auto!important;
+  margin:0 auto!important;
+}
+.v2-presentation-modal-clips article{
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+}
+.v2-presentation-modal-action-separator{
+  display:block!important;
+  flex:0 0 1px!important;
+  width:1px!important;
+  height:25px!important;
+  margin:0 2px!important;
+  background:rgba(151,177,200,.32)!important;
+}
+.v2-presentation-modal-clips article>button{
+  flex:0 0 auto!important;
+}
+.v2-presentation-modal-clips article>button:last-child.active{
+  border-color:#168fc5!important;
+  background:rgba(22,143,197,.2)!important;
+  color:#7bd2f5!important;
+}
+.v2-presentation-modal-video-preview{
+  display:grid!important;
+  gap:8px!important;
+  margin-top:14px!important;
+  padding-top:12px!important;
+  border-top:1px solid rgba(151,177,200,.28)!important;
+}
+.v2-presentation-modal-video-preview>div{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+}
+.v2-presentation-modal-video-preview>div button{
+  display:grid!important;
+  place-items:center!important;
+  width:28px!important;
+  height:28px!important;
+  border:1px solid #36516a!important;
+  border-radius:7px!important;
+  background:#14283d!important;
+  color:#dce9f5!important;
+  cursor:pointer!important;
+}
+.v2-presentation-modal-video-preview video{
+  display:block!important;
+  width:min(100%,760px)!important;
+  max-height:42dvh!important;
+  aspect-ratio:16/9!important;
+  margin:0 auto!important;
+  border-radius:9px!important;
+  background:#050b12!important;
+}
+@media(max-width:680px){
+  .v2-presentation-template-tabs{gap:4px!important}
+  .v2-presentation-template-tabs button{font-size:9px!important;padding:6px 2px!important}
+  .v2-presentation-modal-clips article{flex-wrap:wrap!important}
+  .v2-presentation-modal-clips article>div{flex-basis:100%!important}
+  .v2-presentation-modal-video-preview video{max-height:34dvh!important}
+}
