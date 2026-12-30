@@ -68,7 +68,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
   return <div className={'v2-slide-canvas v2-slide-layout-'+slide.layout+' v2-slide-template-'+(slide.template||'bullets')+(compact?' compact':'')} style={{background:slide.background,color:slide.textColor}}>
     <div className="v2-slide-accent" style={{background:slide.accent}}/>
     <div className="v2-slide-inner">
-      <div className="v2-slide-copy" style={{transform:`translate(${zonePreview?.kind==='copy'?zonePreview.x:slide.copyZoneX??0}%,${zonePreview?.kind==='copy'?zonePreview.y:slide.copyZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'copy')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag}>
+      <div className="v2-slide-copy">
         <div className="v2-slide-icon" style={{color:slide.accent}}><Icon/></div>
         {slide.subtitle&&<div className="v2-slide-subtitle" style={{color:slide.accent}}>{slide.subtitle}</div>}
         <h1>{slide.title||'Titre de la diapositive'}</h1>
@@ -174,7 +174,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <div className={'v2-slide-canvas v2-slide-layout-'+slide.layout+' v2-slide-template-'+(slide.template||'bullets')} style={{background:slide.background,color:slide.textColor}}>
           <div className="v2-slide-accent" style={{background:slide.accent}}/>
           <div className="v2-slide-inner">
-            <div className="v2-slide-copy">
+            <div className="v2-slide-copy" style={{transform:`translate(${zonePreview?.kind==='copy'?zonePreview.x:slide.copyZoneX??0}%,${zonePreview?.kind==='copy'?zonePreview.y:slide.copyZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'copy')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag}>
               <div className="v2-slide-icon" style={{color:slide.accent}}><SlideIcon/></div>
               <div className="v2-slide-subtitle v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}</div>
               <h1 className="v2-ppt-editable" contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
