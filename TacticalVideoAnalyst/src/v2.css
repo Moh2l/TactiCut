@@ -3904,3 +3904,22 @@
  .v2-slide-template-image-left .v2-slide-inner,.v2-slide-template-image-right .v2-slide-inner{gap:3%}
  .v2-slide-template-three-panels .v2-slide-free-element{padding:1.2%;font-size:clamp(8px,1.8vw,12px)!important}
 }
+
+.v2-presentation-template-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;max-height:min(48vh,520px);overflow:auto;padding:2px 4px 12px}
+.v2-presentation-template-gallery>button{display:flex;flex-direction:column;gap:8px;min-width:0;padding:9px;border:1px solid #334155;border-radius:11px;background:#101b2a;color:#e5edf6;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.v2-presentation-template-gallery>button:hover{border-color:#008db0;transform:translateY(-2px)}
+.v2-presentation-template-gallery>button.active{border-color:#20a9d2;background:rgba(0,141,176,.12);box-shadow:0 0 0 1px rgba(32,169,210,.25)}
+.v2-presentation-template-gallery>button>b{font-size:12px;font-weight:750}
+.v2-presentation-template-thumb{display:block;width:100%;overflow:hidden;border-radius:6px;pointer-events:none}
+.v2-presentation-template-thumb .v2-slide-canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;box-shadow:none}
+.v2-presentation-template-thumb .v2-slide-copy h1{font-size:clamp(7px,1vw,12px)}
+.v2-presentation-template-thumb .v2-slide-copy p{font-size:clamp(5px,.55vw,8px)}
+.v2-presentation-template-thumb .v2-slide-subtitle{font-size:clamp(4px,.45vw,7px)}
+.v2-presentation-template-thumb .v2-slide-icon svg{width:10px;height:10px}
+.v2-presentation-template-thumb .v2-slide-free-element{font-size:clamp(5px,.55vw,8px)!important}
+.v2-presentation-template-thumb .v2-slide-image-placeholder{min-height:0;gap:2px;padding:4px}
+.v2-presentation-template-thumb .v2-slide-image-placeholder svg{width:12px;height:12px}
+.v2-presentation-template-thumb .v2-slide-image-placeholder span{font-size:5px}
+.v2-presentation-template-thumb .v2-slide-image-placeholder small{display:none}
+.v2-presentation-template-preview{display:flex;flex-direction:column;gap:12px}
+@media(max-width:700px){.v2-presentation-template-gallery{grid-template-columns:repeat(2,minmax(0,1fr));max-height:42vh}}
