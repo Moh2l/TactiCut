@@ -4021,3 +4021,17 @@
   .v2-presentation-template-carousel>button{min-height:38px!important;padding:8px 11px!important;font-size:11px!important}
   .v2-presentation-template-preview .v2-presentation-classic-preview{width:min(100%,calc((100dvh - 200px)*16/9))!important;max-height:calc(100dvh - 200px)!important}
 }
+
+/* Import direct des images depuis les zones prévues dans les modèles PowerPoint. */
+.v2-ppt-hidden-image-input{display:none!important}
+.v2-ppt-slide-image-dropzone{position:relative;cursor:pointer!important;outline:none}
+.v2-ppt-slide-image-dropzone:focus-visible{outline:2px solid #168fc5!important;outline-offset:3px}
+.v2-ppt-slide-image-dropzone .v2-slide-image-placeholder{cursor:pointer}
+.v2-ppt-slide-image-dropzone .v2-ppt-image-replace-hint{
+ position:absolute;inset:auto 0 0 0;display:flex;align-items:center;justify-content:center;
+ min-height:34px;padding:6px 10px;box-sizing:border-box;
+ color:#fff;background:rgba(5,16,29,.78);font-size:clamp(9px,.9vw,12px);font-weight:650;
+ opacity:0;transition:opacity .15s ease;pointer-events:none;text-align:center
+}
+.v2-ppt-slide-image-dropzone:hover .v2-ppt-image-replace-hint,
+.v2-ppt-slide-image-dropzone:focus-visible .v2-ppt-image-replace-hint{opacity:1}
