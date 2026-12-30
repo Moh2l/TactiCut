@@ -3653,3 +3653,38 @@
   border-color:#159bd3!important;
   background:#159bd3!important;
 }
+
+
+/* Fenêtre centrale de choix pour l'ajout d'un élément au diaporama. */
+.v2-presentation-insert-overlay{
+  position:fixed!important;inset:0!important;z-index:20000!important;
+  display:grid!important;place-items:center!important;padding:20px!important;
+  background:rgba(3,10,19,.78)!important;backdrop-filter:blur(7px);
+}
+.v2-presentation-insert-dialog{
+  width:min(560px,calc(100vw - 40px))!important;max-width:560px!important;
+  max-height:calc(100dvh - 40px)!important;overflow-y:auto!important;
+  margin:auto!important;
+}
+.v2-presentation-insert-choices{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px;
+}
+.v2-presentation-insert-choices>button{
+  min-width:0;min-height:170px;padding:20px 14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center;
+  border:1px solid #304b63;border-radius:14px;background:#13263a;color:#edf6ff;
+  cursor:pointer;transition:border-color .15s,background .15s,transform .15s;
+}
+.v2-presentation-insert-choices>button:hover{
+  border-color:#168fc5;background:#19334b;transform:translateY(-2px);
+}
+.v2-presentation-insert-choice-icon{
+  width:52px;height:52px;display:grid;place-items:center;border-radius:13px;
+  color:#65c7f1;background:rgba(22,143,197,.14);
+}
+.v2-presentation-insert-choices>button b{font-size:14px}
+.v2-presentation-insert-choices>button small{font-size:11px;line-height:1.45;color:#9eb4c9}
+@media(max-width:520px){
+  .v2-presentation-insert-choices{grid-template-columns:1fr}
+  .v2-presentation-insert-choices>button{min-height:125px}
+}
