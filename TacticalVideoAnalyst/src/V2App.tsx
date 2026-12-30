@@ -150,10 +150,17 @@ export default function V2App(){
    const storagePath=user.id+'/'+session.matchId+'/'+session.clipId+'.'+ext;
    const {error:uploadError}=await supabase.storage.from('tva-clips').upload(storagePath,blob,{upsert:true,contentType:blob.type||'video/webm'});
    if(uploadError)throw uploadError;
-   const saved:Clip={...session.clip,blob,url:URL.createObjectURL(blob),storagePath,status:'En ligne'};
+   const localUrl=URL.createObjectURL(blob);
+   const saved:Clip={...session.clip,blob,url:localUrl,storagePath,status:'En ligne'};
    await saveClipMetadata(saved,true);
    setClips(old=>old.map(x=>x.id===saved.id?saved:x));
-   notify('Séquence enregistrée et envoyée sur le serveur. Elle est disponible dans ce match sur tes autres appareils.');
+   pendingClipPlayback.current={start:0,end:Math.max(0.1,saved.end-saved.start),standalone:true};
+   setFileUrl(old=>{if(old)URL.revokeObjectURL(old);return localUrl});
+   setFileName(saved.name);
+   setSource('file');
+   setCurrentTime(0);
+   setDuration(Math.max(0.1,saved.end-saved.start));
+   notify('Séquence enregistrée : le lecteur intégré affiche maintenant la vidéo capturée.');
   }catch(e:any){
    console.error('Enregistrement du clip :',e);
    notify('Échec de la capture : '+(e?.message||'erreur inconnue')+'. Aucun fichier invalide n’a été envoyé.');
@@ -174,12 +181,11 @@ export default function V2App(){
    // Open the browser's screen-share picker immediately from the click gesture.
    shared=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30,max:60}},audio:true,preferCurrentTab:true} as any);
    const track=shared.getVideoTracks()[0];if(!track)throw new Error('Aucune piste vidéo sélectionnée.');
-   if(typeof (track as any).cropTo!=='function')throw new Error('Le recadrage du lecteur n’est pas pris en charge par ce navigateur.');
    const playerDeadline=Date.now()+12000;
    while(Date.now()<playerDeadline&&(!ytReady.current||!ytPlayer.current))await new Promise(r=>setTimeout(r,60));
    if(!ytReady.current||!ytPlayer.current)throw new Error('Le lecteur YouTube est encore en cours de chargement. Relance la capture.');
    if(c.youtubeId!==youtubeId)throw new Error('La vidéo YouTube active ne correspond plus à ce clip.');
-   const target=await (window as any).CropTarget.fromElement(playerWrap.current);await (track as any).cropTo(target);
+   try{const CropTargetApi=(window as any).CropTarget;if(CropTargetApi?.fromElement&&typeof (track as any).cropTo==='function'){const target=await CropTargetApi.fromElement(playerWrap.current);await (track as any).cropTo(target)}else{console.warn('Region Capture indisponible : enregistrement de l’onglet partagé sans recadrage.');notify('Recadrage automatique indisponible : la capture continue sur l’onglet partagé.')}}catch(cropError){console.warn('Recadrage du lecteur impossible, capture de l’onglet complet :',cropError);notify('Recadrage automatique impossible : la capture continue sur l’onglet partagé.')}
    const supportedTypes=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].filter(type=>MediaRecorder.isTypeSupported(type));
    const recorderOptions:MediaRecorderOptions={videoBitsPerSecond:6000000,audioBitsPerSecond:128000};
    if(supportedTypes.length)recorderOptions.mimeType=supportedTypes[0];
