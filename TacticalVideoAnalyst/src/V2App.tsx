@@ -152,8 +152,10 @@ export default function V2App(){
    notify('Enregistrement envoyé sur le serveur. Disponible dans ce match sur tes autres appareils.');
   }catch(e:any){
    console.error('Enregistrement cloud du clip :',e);
-   if(session.clip&&session.output?.target?.buffer){const buffer=session.output.target.buffer;if(buffer?.byteLength>0){const blob=new Blob([buffer],{type:'video/mp4'});storeClipBlob(session.clipId,blob);const local:Clip={...session.clip,blob,url:URL.createObjectURL(blob),status:'Non synchronisé · réessayer'};setClips(old=>old.map(x=>x.id===local.id?local:x))}}
-   notify('Le clip est prêt mais son envoi serveur a échoué : '+(e?.message||'erreur inconnue')+'. Tu peux réessayer avec le bouton d’envoi.');
+   if(session.captureError){try{session.videoSource.close();session.audioSource?.close();await session.output.cancel()}catch{};notify('Capture interrompue : l’encodage vidéo a échoué. Aucun fichier invalide n’a été envoyé. Relance la capture.')}else{
+    if(session.clip&&session.output?.target?.buffer){const buffer=session.output.target.buffer;if(buffer?.byteLength>0){const blob=new Blob([buffer],{type:'video/mp4'});storeClipBlob(session.clipId,blob);const local:Clip={...session.clip,blob,url:URL.createObjectURL(blob),status:'Non synchronisé · réessayer'};setClips(old=>old.map(x=>x.id===local.id?local:x))}}
+    notify('Le clip est prêt mais son envoi serveur a échoué : '+(e?.message||'erreur inconnue')+'. Tu peux réessayer avec le bouton d’envoi.');
+   }
   }finally{session.stream.getTracks().forEach((t:MediaStreamTrack)=>t.stop());clipCapture.current=null;setCaptureClipId(null)}
  };
  const startClipCapture=async(c:Clip)=>{
