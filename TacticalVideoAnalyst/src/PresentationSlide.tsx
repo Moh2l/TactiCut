@@ -90,14 +90,16 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const [selected,setSelected]=useState<string|null>(null);
   const [editing,setEditing]=useState(false);
   const [moveMode,setMoveMode]=useState(false);
+  const [canUndo,setCanUndo]=useState(false);
+  const [canRedo,setCanRedo]=useState(false);
   const [showIconPicker,setShowIconPicker]=useState(false);
   const historyPast=useRef<PresentationSlide[]>([]);
   const historyFuture=useRef<PresentationSlide[]>([]);
   const lastSlide=useRef(JSON.stringify(slide));
   const historyAction=useRef(false);
-  useEffect(()=>{const next=JSON.stringify(slide);if(next===lastSlide.current)return;if(historyAction.current){historyAction.current=false;lastSlide.current=next;return;}historyPast.current.push(JSON.parse(lastSlide.current));if(historyPast.current.length>80)historyPast.current.shift();historyFuture.current=[];lastSlide.current=next;},[slide]);
-  const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);onSlideChange(previous);};
-  const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);onSlideChange(next);};
+  useEffect(()=>{const next=JSON.stringify(slide);if(next===lastSlide.current)return;if(historyAction.current){historyAction.current=false;lastSlide.current=next;return;}historyPast.current.push(JSON.parse(lastSlide.current));if(historyPast.current.length>80)historyPast.current.shift();historyFuture.current=[];setCanUndo(true);setCanRedo(false);lastSlide.current=next;},[slide]);
+  const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);setCanUndo(historyPast.current.length>0);setCanRedo(true);onSlideChange(previous);};
+  const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);setCanUndo(true);setCanRedo(historyFuture.current.length>0);onSlideChange(next);};
   const [dragPreview,setDragPreview]=useState<{id:string;x:number;y:number}|null>(null);
   const dragPreviewRef=useRef<{id:string;x:number;y:number}|null>(null);
   const drag=useRef<{id:string;startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
@@ -135,8 +137,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
         <button type="button" title="Déplacer les objets et les zones" aria-label="Déplacer les objets et les zones" className={moveMode?'active':''} aria-pressed={moveMode} onClick={()=>setMoveMode(v=>!v)}><Move size={17}/></button>
-        <button type="button" title="Annuler" aria-label="Annuler" disabled={!historyPast.current.length} onClick={undo}><Undo2 size={17}/></button>
-        <button type="button" title="Rétablir" aria-label="Rétablir" disabled={!historyFuture.current.length} onClick={redo}><Redo2 size={17}/></button>
+        <button type="button" title="Annuler" aria-label="Annuler" disabled={!canUndo} onClick={undo}><Undo2 size={17}/></button>
+        <button type="button" title="Rétablir" aria-label="Rétablir" disabled={!canRedo} onClick={redo}><Redo2 size={17}/></button>
       </div>
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
