@@ -156,8 +156,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <button type="button" title="Italique" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{italic:!selectedElement.italic})}><Italic size={17}/></button>
         <button type="button" title="Souligné" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{underline:!selectedElement.underline})}><Underline size={17}/></button>
         <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement||selectedElement.kind!=='text'} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
-        <label title="Largeur de l’objet">Largeur %<input aria-label="Largeur de l’objet" type="number" min="5" max="100" value={selectedElement?.width||30} disabled={!selectedElement} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{width:Math.max(5,Math.min(100,Number(e.target.value)||5))})}/></label>
         <label title="Couleur du texte"><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
+        <label title="Largeur de l’objet">Largeur %<input aria-label="Largeur de l’objet" type="number" min="5" max="100" value={selectedElement?.width||30} disabled={!selectedElement} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{width:Math.max(5,Math.min(100,Number(e.target.value)||5))})}/></label>
         <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
       </div>
       <div className="v2-ppt-toolbar-divider"/>
@@ -168,7 +168,6 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <button type="button" title="Supprimer l’objet sélectionné" disabled={!selectedElement} onClick={()=>{if(selectedElement){onElementRemove(selectedElement.id);setSelected(null)}}}><Trash2 size={17}/></button>
       </div>
       <div className="v2-ppt-toolbar-spacer"/>
-      <label className="v2-ppt-layout">Disposition<select value={slide.layout} onChange={e=>onSlideChange({layout:e.target.value as PresentationSlide['layout']})}><option value="split">Texte + image</option><option value="center">Centré</option><option value="cover">Couverture</option></select></label>
     </div>
     <div className="v2-ppt-canvas-wrap">
       <div className="v2-ppt-canvas" ref={canvas} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}}>
