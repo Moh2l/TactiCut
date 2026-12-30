@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, ImagePlus, Palette, Shield, Star, Target, Trash2, Trophy, Type, Underline, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Palette, Shield, Star, Target, Trash2, Trophy, Type, Underline, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
