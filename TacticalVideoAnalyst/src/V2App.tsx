@@ -202,6 +202,7 @@ export default function V2App(){
   }catch(e:any){
    console.error('Capture MP4 du clip :',e);
    if(!captureStarted){try{await output?.cancel()}catch{};shared?.getTracks().forEach(t=>t.stop());clipCapture.current=null;setCaptureClipId(null)}
+   else{const active=clipCapture.current;if(active?.clipId===c.id){try{if(active.recorder?.state!=='inactive')active.recorder.stop()}catch{};shared?.getTracks().forEach(t=>t.stop());clipCapture.current=null;setCaptureClipId(null)}}
    if(e?.name==='NotAllowedError')notify('Capture annulée ou partage d’écran refusé.');else notify('Impossible de préparer la capture : '+(e?.message||'erreur inconnue'));
   }finally{clipCaptureStarting.current=false}
  };
