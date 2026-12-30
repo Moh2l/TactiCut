@@ -153,14 +153,14 @@
 
 
 /* Clean compact match header */
-.v2-top-match{min-height:82px;height:auto;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,44px);padding-top:10px;padding-bottom:10px}
+.v2-top-match{min-height:82px;height:auto;box-sizing:border-box;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:clamp(16px,3vw,44px);padding-top:10px;padding-bottom:10px}
 .v2-top-match-info{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .v2-top-match-title{min-width:0;display:flex;flex-direction:column;gap:4px}
 .v2-top-match-info>div>span{color:#60b9dc;font:9px "DM Mono",monospace;letter-spacing:1.6px}
 .v2-top-match-info>div>strong{display:block;overflow:hidden;color:#edf5fc;font-size:clamp(16px,1.55vw,21px);line-height:1.2;font-weight:650;letter-spacing:-.35px;text-overflow:ellipsis;white-space:nowrap}
 .v2-top-match-info .v2-back-matches{flex:0 0 auto;margin:0;padding:8px 12px;font-size:10px;white-space:nowrap}
 .v2-top-match+.v2-layout{margin-top:18px}
-@media(max-width:760px){.v2-top-match{min-height:68px;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 12px}.v2-top-match .v2-logo{width:30px;height:30px}.v2-top-match .v2-brand{gap:7px}.v2-top-match .v2-brand b{font-size:8px;letter-spacing:.7px}.v2-top-match .v2-brand small{font-size:7px;letter-spacing:.7px}.v2-top-match-info{gap:8px}.v2-top-match-info>div>span{font-size:7px}.v2-top-match-info>div>strong{font-size:12px}.v2-top-match-info .v2-back-matches{padding:5px 7px;font-size:8px}.v2-top-match .v2-version{font-size:7px;padding:5px 7px}}
+@media(max-width:760px){.v2-top-match{min-height:68px;grid-template-columns:auto auto;justify-content:space-between;gap:10px;padding:8px 12px}.v2-top-match .v2-logo{width:30px;height:30px}.v2-top-match .v2-brand{gap:7px}.v2-top-match .v2-brand b{font-size:8px;letter-spacing:.7px}.v2-top-match .v2-brand small{font-size:7px;letter-spacing:.7px}.v2-top-match-info{gap:8px}.v2-top-match-info>div>span{font-size:7px}.v2-top-match-info>div>strong{font-size:12px}.v2-top-match-info .v2-back-matches{padding:5px 7px;font-size:8px}.v2-top-match .v2-version{font-size:7px;padding:5px 7px}}
 
 .v2-cut-panel{margin:12px 11px 0;padding:14px;border:1px solid #293d54;border-radius:11px;background:#111d2e;display:flex;flex-direction:column;gap:10px}
 .v2-cut-title{display:flex;align-items:center;gap:9px;color:#67d2b0}.v2-cut-title b{color:#e5eff9;font-size:12px}.v2-cut-title small{margin-left:auto;color:#71869f;font:9px 'DM Mono'}
@@ -2856,4 +2856,732 @@
   .v2-presentation-hub-card{flex-wrap:wrap}
   .v2-presentation-hub-card>.v2-action{margin-left:auto}
   .v2-workspace-card{min-height:0!important}
+}
+
+
+/* Barre supérieure de l'éditeur de présentation : les trois actions principales
+   restent accessibles à côté du titre, sans réduire la zone de travail. */
+.v2-top:has(.v2-top-present-action){
+  min-height:68px;
+  height:auto;
+  gap:12px;
+}
+.v2-top:has(.v2-top-present-action) .v2-top-match-info{flex:1;min-width:110px}
+.v2-top:has(.v2-top-present-action) .v2-top-actions{
+  flex:0 1 auto;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.v2-top-present-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin-top:0!important;
+  min-height:34px;
+  white-space:nowrap;
+  color:#dcebf7;
+}
+.v2-top-present-action:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:900px){
+  .v2-top:has(.v2-top-present-action){align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  .v2-top:has(.v2-top-present-action) .v2-top-actions{width:100%;margin-left:0;justify-content:flex-start}
+  .v2-top-present-action{font-size:10px;padding:7px 8px}
+}
+
+.v2-presentation-insert-versions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.v2-presentation-insert-versions button{border:1px solid #31546c;border-radius:6px;background:#10283b;color:#b9e8fa;padding:6px 8px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.v2-presentation-insert-versions button:last-child{border-color:#286b57;background:#12372e;color:#a8e8ce}
+.v2-presentation-insert-versions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.v2-presentation-insert-versions{width:100%}.v2-presentation-insert-versions button{flex:1}}
+
+/* Éditeur de diapositives : objets libres superposés au canevas 16:9. */
+.v2-slide-canvas{position:relative!important;overflow:hidden!important}
+.v2-slide-free-element{position:absolute;z-index:5;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.v2-slide-free-image img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
+.v2-slide-free-icon{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
+.v2-slide-free-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.8}
+.v2-slide-object-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid #2b435a;border-radius:9px;background:#0b1a29}
+.v2-slide-object-toolbar>b{margin-right:auto;color:#dcebf7;font-size:11px}
+.v2-slide-object-toolbar button,.v2-slide-object-toolbar label{display:inline-flex;align-items:center;gap:5px;border:1px solid #34516a;border-radius:7px;background:#142b40;color:#c5e8f7;padding:8px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.v2-slide-object-toolbar input{display:none}
+.v2-slide-object-editor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:10px;border:1px solid #263d53;border-radius:8px;background:#0b1725}
+.v2-slide-object-editor>b{grid-column:1/-1;color:#75c8e8;font-size:10px}
+.v2-slide-object-editor>input,.v2-slide-object-editor>select{grid-column:span 3;min-width:0}
+.v2-slide-object-editor>input,.v2-slide-object-editor>select,.v2-slide-object-editor label input{width:100%;box-sizing:border-box;border:1px solid #304a61;border-radius:6px;background:#091522;color:#eaf3fb;padding:7px;font-size:11px}
+.v2-slide-object-editor label{display:grid;gap:4px;color:#8da7bd;font-size:9px}
+.v2-slide-object-editor>button{border:1px solid #713b46;border-radius:6px;background:#351c27;color:#ffc4c9;padding:7px;font-size:10px}
+@media(max-width:600px){.v2-slide-object-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Insertion PowerPoint : choix du type, modèles et bibliothèque vidéo en fenêtre flottante */
+.v2-presentation-add-choice{min-width:260px;padding:8px;display:grid;gap:6px}
+.v2-presentation-add-choice>button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid var(--v2-border,#29364a);border-radius:10px;background:var(--v2-panel,#111c2c);color:inherit;cursor:pointer}
+.v2-presentation-add-choice>button:hover{border-color:var(--v2-accent,#3989ff);background:rgba(55,135,255,.1)}
+.v2-presentation-add-choice>button span{display:grid;gap:3px}
+.v2-presentation-add-choice>button small{opacity:.68}
+.v2-presentation-insert-overlay{z-index:10050}
+.v2-presentation-insert-dialog{width:min(920px,calc(100vw - 36px));max-width:920px;max-height:min(86vh,900px);overflow:auto}
+.v2-presentation-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.v2-presentation-template-grid>button{display:grid;gap:7px;text-align:left;padding:9px;border:1px solid var(--v2-border,#29364a);border-radius:12px;background:var(--v2-panel,#111c2c);color:inherit;cursor:pointer}
+.v2-presentation-template-grid>button.active{border-color:var(--v2-accent,#3989ff);box-shadow:0 0 0 2px rgba(55,135,255,.18)}
+.v2-presentation-template-thumb{aspect-ratio:16/9;border-radius:7px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:linear-gradient(135deg,#13243a,#263f5e);color:#fff;overflow:hidden}
+.v2-presentation-template-thumb span{font-size:clamp(12px,1.5vw,19px);font-weight:750}
+.v2-presentation-template-thumb small{opacity:.75}
+.v2-presentation-template-grid>button>small{opacity:.7}
+.v2-presentation-template-preview-action{font-size:12px;color:var(--v2-accent,#69aaff);font-weight:650}
+.v2-presentation-template-preview{margin-top:20px;padding-top:16px;border-top:1px solid var(--v2-border,#29364a);display:grid;gap:12px}
+.v2-presentation-template-preview-head{display:flex;align-items:center;justify-content:space-between}
+.v2-presentation-template-preview-head button{border:0;background:transparent;color:inherit;cursor:pointer}
+.v2-presentation-template-preview .v2-presentation-classic-preview{width:100%;max-width:680px;margin:auto}
+.v2-presentation-modal-clips{display:grid;gap:8px;margin-top:16px;max-height:58vh;overflow:auto}
+.v2-presentation-modal-clips article{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--v2-border,#29364a);border-radius:10px;background:var(--v2-panel,#111c2c)}
+.v2-presentation-modal-clips article>div{flex:1;min-width:0;display:grid;gap:4px}
+.v2-presentation-modal-clips article small{opacity:.68}
+.v2-presentation-modal-clips article button{white-space:nowrap}
+@media(max-width:680px){.v2-presentation-modal-clips article{align-items:flex-start;flex-wrap:wrap}.v2-presentation-modal-clips article>div{flex-basis:100%}.v2-presentation-insert-dialog{padding:16px}}
+
+
+/* Atelier de diapositives direct, inspiré de PowerPoint */
+.v2-presentation-editor{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0}
+.v2-ppt-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border:1px solid #2b4056;border-radius:11px;background:#101d2c;box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.v2-ppt-toolbar-group{display:flex;align-items:center;gap:5px}
+.v2-ppt-toolbar button,.v2-ppt-toolbar-group>label{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:#dce8f4;font-size:11px;font-weight:650;cursor:pointer}
+.v2-ppt-toolbar button:hover,.v2-ppt-toolbar-group>label:hover{background:#20364c;border-color:#36536e}
+.v2-ppt-toolbar button:disabled{opacity:.35;cursor:not-allowed}
+.v2-ppt-toolbar-group>label input[type=file]{display:none}
+.v2-ppt-toolbar-group>label input[type=number]{width:48px;padding:4px;border:1px solid #3b536b;border-radius:5px;background:#0b1724;color:#fff}
+.v2-ppt-toolbar-group>label input[type=color],.v2-ppt-layout input[type=color]{width:26px;height:24px;padding:0;border:0;background:transparent}
+.v2-ppt-toolbar-divider{height:25px;width:1px;background:#34485d}
+.v2-ppt-toolbar-spacer{flex:1}
+.v2-ppt-layout{display:flex;align-items:center;gap:7px;color:#aebfd0;font-size:11px}
+.v2-ppt-layout select{max-width:145px;padding:7px;border:1px solid #3b536b;border-radius:6px;background:#0b1724;color:#edf5fc}
+.v2-ppt-canvas-wrap{width:100%;padding:clamp(0px,1vw,12px);border:1px solid #253b50;border-radius:12px;background:#0b1420}
+.v2-ppt-canvas{width:100%;max-width:100%;margin:auto}
+.v2-ppt-canvas>.v2-slide-canvas{border-radius:5px;box-shadow:0 8px 26px rgba(0,0,0,.35);user-select:none}
+.v2-ppt-editable{cursor:text;outline:1px dashed transparent;outline-offset:4px;user-select:text}
+.v2-ppt-editable:hover{outline-color:rgba(65,174,225,.45)}
+.v2-ppt-editable:focus{outline:2px solid #32a9e0;outline-offset:4px}
+.v2-ppt-body:empty:before{content:'Double-clique pour ajouter du texte';opacity:.55}
+.v2-ppt-canvas .v2-slide-free-element{cursor:move;touch-action:none;user-select:none}
+.v2-ppt-canvas .v2-slide-free-element.selected{outline:2px solid #35a9e4;outline-offset:2px;overflow:visible}
+.v2-ppt-canvas .v2-slide-free-element [contenteditable=true]{min-width:25px;min-height:1em;outline:none;cursor:text;user-select:text;white-space:pre-wrap}
+.v2-ppt-selection-handle{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;border:1px solid #fff;border-radius:2px;background:#168bd0}
+.v2-ppt-editor-hint{padding:0 3px;color:#8296aa;font-size:11px}
+.v2-ppt-canvas .v2-slide-free-image img{pointer-events:none}
+@media(max-width:760px){.v2-ppt-toolbar{gap:5px;padding:7px}.v2-ppt-toolbar-group>button,.v2-ppt-toolbar-group>label{padding:6px}.v2-ppt-toolbar-group>button span,.v2-ppt-toolbar-group>label span{display:none}.v2-ppt-toolbar-divider{display:none}.v2-ppt-toolbar-spacer{display:none}.v2-ppt-layout{width:100%}.v2-ppt-layout select{flex:1}}
+
+
+/* Éditeur PowerPoint : barre compacte sur toute la largeur disponible,
+   avec une zone de diapositive qui récupère l'espace libéré. */
+@media(min-width:901px){
+  .v2-presentation-builder:has(.v2-presentation-editor){
+    grid-template-columns:minmax(190px,220px) minmax(0,1fr)!important;
+  }
+  .v2-presentation-detail:has(.v2-presentation-editor){
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    min-width:0!important;
+    width:100%!important;
+    overflow:auto!important;
+  }
+}
+.v2-presentation-editor{
+  width:100%!important;
+  max-width:none!important;
+  gap:7px!important;
+}
+.v2-ppt-toolbar{
+  width:100%!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  padding:4px 7px!important;
+  gap:5px!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+.v2-ppt-toolbar-group{gap:3px!important}
+.v2-ppt-toolbar button,
+.v2-ppt-toolbar-group>label{
+  min-height:27px!important;
+  padding:3px 7px!important;
+  border-radius:5px!important;
+  font-size:10px!important;
+}
+.v2-ppt-toolbar button svg,
+.v2-ppt-toolbar-group>label svg{width:14px!important;height:14px!important}
+.v2-ppt-toolbar-divider{height:19px!important}
+.v2-ppt-layout{font-size:10px!important;gap:5px!important}
+.v2-ppt-layout select{padding:4px 6px!important;font-size:10px!important}
+.v2-ppt-canvas-wrap{
+  width:100%!important;
+  padding:5px!important;
+  box-sizing:border-box!important;
+}
+.v2-ppt-canvas{width:100%!important;max-width:none!important}
+.v2-ppt-editor-hint{font-size:10px!important;padding:0 2px!important}
+@media(max-width:900px){
+  .v2-ppt-toolbar{padding:4px 6px!important;gap:4px!important}
+  .v2-ppt-toolbar button,.v2-ppt-toolbar-group>label{min-height:26px!important;padding:3px 6px!important}
+}
+
+
+/* Format de référence unique pour les diapositives classiques : 16:9,
+   identique au cadre vidéo, dans l'éditeur comme en projection. */
+.v2-ppt-canvas-wrap{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+}
+.v2-ppt-canvas{
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  aspect-ratio:16 / 9!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:hidden!important;
+}
+.v2-ppt-canvas>.v2-slide-canvas{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+.v2-presentation-classic-mode{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:min(96vw, calc((100vh - 190px) * 16 / 9))!important;
+  max-width:96vw!important;
+  aspect-ratio:16 / 9!important;
+  height:auto!important;
+  max-height:calc(100vh - 190px)!important;
+  margin:auto!important;
+}
+.v2-presentation-classic-mode>.v2-slide-canvas{
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+.v2-presentation-classic-preview{
+  width:min(100%, 900px)!important;
+  max-width:900px!important;
+  aspect-ratio:16 / 9!important;
+  margin:12px auto!important;
+}
+.v2-presentation-classic-preview>.v2-slide-canvas{
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+}
+@media(max-width:900px){
+  .v2-ppt-canvas-wrap{padding:4px!important}
+  .v2-ppt-canvas{width:100%!important}
+  .v2-presentation-classic-mode{
+    width:min(96vw, calc((100vh - 170px) * 16 / 9))!important;
+    max-height:calc(100vh - 170px)!important;
+  }
+}
+
+
+/* Éditeur de présentation : limiter le canevas à la hauteur visible
+   pour garder toute la diapositive 16:9 à l'écran sans défilement vertical. */
+@media(min-width:901px){
+  .v2-ppt-canvas{
+    width:min(100%, calc((100vh - 300px) * 16 / 9))!important;
+    max-width:100%!important;
+    flex:0 0 auto!important;
+  }
+  .v2-ppt-canvas-wrap{
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}
+
+
+/* Liste des diapositives : grille stable, commandes contenues dans leur ligne. */
+.v2-presentation-deck-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+  padding:8px 0 14px!important;
+  min-width:0!important;
+  overflow-x:hidden!important;
+}
+.v2-presentation-deck-list article{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:7px 8px!important;
+  border:1px solid #263b51!important;
+  border-radius:9px!important;
+  background:#101f30!important;
+}
+.v2-presentation-deck-list article.active{
+  border-color:#258fc2!important;
+  background:linear-gradient(90deg,rgba(37,143,194,.16),rgba(37,143,194,.06))!important;
+  box-shadow:inset 3px 0 0 #258fc2!important;
+}
+.v2-presentation-deck-select{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  flex:initial!important;
+  box-sizing:border-box!important;
+  padding:3px!important;
+  overflow:hidden!important;
+}
+.v2-presentation-deck-number{
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  box-sizing:border-box!important;
+  border:1px solid #344b62!important;
+  border-radius:7px!important;
+  background:#1b3045!important;
+  color:#e4edf7!important;
+  font-size:11px!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.v2-presentation-deck-type{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  box-sizing:border-box!important;
+  border:1px solid #2d4d65!important;
+  border-radius:7px!important;
+  background:#142b40!important;
+  color:#79c9ed!important;
+}
+.v2-presentation-deck-list article>div{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex:0 0 auto!important;
+  gap:4px!important;
+  min-width:max-content!important;
+  padding-left:5px!important;
+}
+.v2-presentation-deck-list article>div button{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  min-width:30px!important;
+  height:30px!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  border:1px solid #30475e!important;
+  border-radius:7px!important;
+  background:#1a2d41!important;
+  color:#dce8f4!important;
+  line-height:1!important;
+  cursor:pointer!important;
+  transition:background .15s ease,border-color .15s ease,color .15s ease!important;
+}
+.v2-presentation-deck-list article>div button:hover:not(:disabled){
+  border-color:#4389b5!important;
+  background:#23445e!important;
+  color:#fff!important;
+}
+.v2-presentation-deck-list article>div button:last-child{
+  border-color:#563b45!important;
+  background:#2b202b!important;
+  color:#e8aab3!important;
+}
+.v2-presentation-deck-list article>div button:last-child:hover:not(:disabled){
+  border-color:#a34e5d!important;
+  background:#482630!important;
+}
+.v2-presentation-deck-list article>div button:disabled{
+  opacity:.3!important;
+  cursor:default!important;
+}
+@media(max-width:600px){
+  .v2-presentation-deck-list article{gap:5px!important;padding:6px!important}
+  .v2-presentation-deck-list article>div{gap:3px!important}
+  .v2-presentation-deck-list article>div button{
+    flex-basis:27px!important;width:27px!important;min-width:27px!important;height:27px!important;
+  }
+}
+
+
+/* Correction définitive du rail de diapositives : colonnes et icônes à largeur
+   fixe, indépendantes du type de contenu et de la largeur disponible. */
+.v2-presentation-deck-list article{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 84px!important;
+  column-gap:6px!important;
+  align-items:center!important;
+  min-width:0!important;
+  overflow:hidden!important;
+}
+.v2-presentation-deck-list article>.v2-presentation-deck-select{
+  display:grid!important;
+  grid-template-columns:26px 26px!important;
+  justify-content:start!important;
+  align-items:center!important;
+  justify-items:center!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding:2px!important;
+  overflow:visible!important;
+}
+.v2-presentation-deck-list article>.v2-presentation-deck-select>.v2-presentation-deck-number,
+.v2-presentation-deck-list article>.v2-presentation-deck-select>.v2-presentation-deck-type{
+  display:grid!important;
+  place-items:center!important;
+  flex:none!important;
+  width:26px!important;
+  min-width:26px!important;
+  max-width:26px!important;
+  height:28px!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+}
+.v2-presentation-deck-list article>.v2-presentation-deck-select>.v2-presentation-deck-type svg{
+  display:block!important;
+  flex:none!important;
+  width:16px!important;
+  min-width:16px!important;
+  height:16px!important;
+  overflow:visible!important;
+}
+.v2-presentation-deck-list article>div{
+  display:grid!important;
+  grid-template-columns:repeat(3,25px)!important;
+  justify-content:end!important;
+  align-items:center!important;
+  gap:3px!important;
+  width:84px!important;
+  min-width:84px!important;
+  max-width:84px!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+.v2-presentation-deck-list article>div button{
+  width:25px!important;
+  min-width:25px!important;
+  max-width:25px!important;
+  height:28px!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  .v2-presentation-deck-list article{
+    grid-template-columns:minmax(0,1fr) 81px!important;
+    column-gap:4px!important;
+  }
+  .v2-presentation-deck-list article>div{
+    grid-template-columns:repeat(3,24px)!important;
+    width:81px!important;
+    min-width:81px!important;
+    max-width:81px!important;
+    gap:3px!important;
+  }
+  .v2-presentation-deck-list article>div button{
+    width:24px!important;min-width:24px!important;max-width:24px!important;
+  }
+}
+
+
+/* Présentation : conserver exactement la même largeur pour le panneau gauche,
+   qu'une diapositive vidéo ou classique soit sélectionnée. */
+@media(min-width:901px){
+  .v2-presentation-builder,
+  .v2-presentation-builder:has(.v2-presentation-editor){
+    grid-template-columns:200px minmax(0,1fr)!important;
+  }
+}
+
+
+/* Présentation : contrôles regroupés dans les zones utiles pour libérer
+   de la hauteur à l'éditeur et à la liste des diapositives. */
+.v2-presentation-library-head{
+  align-items:center!important;
+  justify-content:stretch!important;
+}
+.v2-presentation-library-controls{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting{
+  gap:6px!important;
+  white-space:nowrap!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting select{
+  min-width:88px!important;
+  padding:6px 7px!important;
+}
+.v2-presentation-hub-card-actions{
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  flex:none!important;
+}
+.v2-presentation-hub-card-actions .v2-icon-action{
+  width:34px!important;
+  height:34px!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.v2-presentation-hub-card-actions .v2-action{
+  white-space:nowrap!important;
+}
+@media(max-width:900px){
+  .v2-presentation-library-controls{flex-wrap:wrap!important}
+  .v2-presentation-hub-card-actions{margin-left:auto!important}
+  .v2-top-actions{flex-wrap:wrap!important}
+}
+
+
+/* Bouton de retour dans l'espace Présentation : même bleu que l'action de création. */
+.v2-top-actions>.v2-top-present-action:first-child{
+  border-color:#1288bd!important;
+  background:#1288bd!important;
+  color:#fff!important;
+}
+.v2-top-actions>.v2-top-present-action:first-child:hover:not(:disabled){
+  border-color:#159bd3!important;
+  background:#159bd3!important;
+}
+
+/* Présentation vidéo : élargir le lecteur de 25 % et récupérer cet espace
+   sur le panneau d'outils, tout en gardant strictement le format 16:9. */
+@media(min-width:901px){
+  .v2-presentation-detail{
+    grid-template-columns:minmax(0,3fr) minmax(250px,1fr)!important;
+  }
+  .v2-presentation-detail .v2-presentation-preview{
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:16/9!important;
+    align-self:start!important;
+  }
+  .v2-presentation-detail .v2-presentation-preview>div,
+  .v2-presentation-detail .v2-presentation-preview-player,
+  .v2-presentation-detail .v2-presentation-annotated-player{
+    width:100%!important;
+    height:100%!important;
+    aspect-ratio:16/9!important;
+  }
+}
+
+/* Présentation vidéo : panneau de contenu organisé par blocs de réglages. */
+.v2-presentation-slide-editor .v2-presentation-slide-editor-head{
+  display:flex!important;
+  width:100%!important;
+  justify-content:flex-start!important;
+  padding:0 0 10px!important;
+  border-bottom:0!important;
+}
+.v2-presentation-slide-editor .v2-presentation-slide-editor-head>b{
+  white-space:nowrap!important;
+  font-size:14px!important;
+}
+.v2-presentation-slide-editor .v2-presentation-theme-row{
+  display:grid!important;
+  grid-template-columns:58px minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:10px!important;
+  color:#b8cadb!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+.v2-presentation-slide-editor .v2-presentation-theme-row select{
+  min-width:0!important;
+  min-height:34px!important;
+}
+.v2-presentation-text-settings{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:9px!important;
+  min-width:0!important;
+}
+.v2-presentation-text-settings>label{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  color:#b8cadb!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+.v2-presentation-text-settings input,
+.v2-presentation-text-settings textarea{
+  width:100%!important;
+  min-width:0!important;
+  min-height:36px!important;
+  padding:8px 10px!important;
+  border:1px solid #36516a!important;
+  border-radius:8px!important;
+  background:#102338!important;
+  color:#f4f8fc!important;
+  font-size:12px!important;
+}
+.v2-presentation-text-settings textarea{
+  min-height:76px!important;
+  resize:vertical!important;
+  line-height:1.45!important;
+}
+.v2-presentation-inline-format{
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  min-height:34px!important;
+}
+.v2-presentation-color-field{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  color:#9fb4c8!important;
+  font-size:10px!important;
+  font-weight:650!important;
+}
+.v2-presentation-color-field input[type=color],
+.v2-presentation-background-row input[type=color]{
+  width:38px!important;
+  height:30px!important;
+  min-height:30px!important;
+  padding:3px!important;
+  border:1px solid #36516a!important;
+  border-radius:7px!important;
+  cursor:pointer!important;
+}
+.v2-presentation-style-buttons{
+  display:flex!important;
+  align-items:center!important;
+  gap:5px!important;
+}
+.v2-presentation-style-buttons button{
+  display:grid!important;
+  place-items:center!important;
+  width:32px!important;
+  height:30px!important;
+  padding:0!important;
+  border:1px solid #36516a!important;
+  border-radius:7px!important;
+  background:#102338!important;
+  color:#b9cadd!important;
+}
+.v2-presentation-style-buttons button.active{
+  border-color:#168fc5!important;
+  background:rgba(22,143,197,.2)!important;
+  color:#65c8f2!important;
+}
+.v2-presentation-editor-separator{
+  width:100%!important;
+  height:1px!important;
+  margin:2px 0!important;
+  background:rgba(139,169,194,.2)!important;
+}
+.v2-presentation-slide-editor .v2-presentation-background-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  color:#b8cadb!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+.v2-presentation-mode-body>aside{
+  border-radius:12px!important;
+  padding:18px!important;
+  transition:background-color .15s ease!important;
+}
+
+
+/* Ajustements de densité de l'éditeur de diapositives vidéo. */
+.v2-presentation-slide-editor{
+  row-gap:6px!important;
+}
+.v2-presentation-slide-editor textarea{
+  min-height:150px!important;
+  height:150px!important;
+}
+.v2-presentation-slide-editor .v2-presentation-background-row input[type=color]{
+  width:114px!important;
+  min-width:114px!important;
+  flex:0 0 114px!important;
+}
+
+
+/* Présentation : séparer les réglages de thème et l'action d'ajout. */
+.v2-presentation-library-controls{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting{
+  display:grid!important;
+  grid-template-columns:58px minmax(0,1fr)!important;
+  align-items:center!important;
+  width:100%!important;
+  padding-bottom:9px!important;
+  border-bottom:1px solid rgba(139,169,194,.24)!important;
+}
+.v2-presentation-library-controls .v2-presentation-theme-setting select{
+  width:100%!important;
+  min-width:0!important;
+}
+.v2-presentation-library-controls .v2-presentation-add-wrap{
+  display:block!important;
+  width:100%!important;
+}
+.v2-presentation-library-controls .v2-presentation-add-wrap>button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.v2-presentation-slide-editor>.v2-presentation-editor-separator{
+  margin:0!important;
+}
+
+
+/* Commentaire vidéo : texte sans encadré, styles appliqués directement au contenu. */
+.v2-presentation-mode-body aside .v2-presentation-slide-text{
+  display:block!important;
+  padding:0!important;
+  margin:12px 0!important;
+  border:0!important;
+  border-left:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  white-space:pre-wrap!important;
+  line-height:1.55!important;
+  overflow-wrap:anywhere!important;
+}
+.v2-presentation-mode-body aside .v2-presentation-slide-text>span{
+  display:inline!important;
 }
