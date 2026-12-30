@@ -177,7 +177,7 @@ export default function V2App(){
   clipCaptureStarting.current=true;setCaptureClipId(c.id);
   let shared:MediaStream|null=null;let output:any=null;let captureStarted=false;
   try{
-   notify('Choisis l’onglet Chrome qui diffuse la vidéo et active le partage audio.');
+   notify('Dans le sélecteur Chrome, choisis « Cet onglet » : l’onglet TactiCUT qui affiche déjà le lecteur YouTube. Ne sélectionne pas youtube.com dans un autre onglet. Active le partage audio si proposé.');
    // Open the browser's screen-share picker immediately from the click gesture.
    shared=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30,max:60}},audio:true,preferCurrentTab:true} as any);
    const track=shared.getVideoTracks()[0];if(!track)throw new Error('Aucune piste vidéo sélectionnée.');
@@ -185,7 +185,7 @@ export default function V2App(){
    while(Date.now()<playerDeadline&&(!ytReady.current||!ytPlayer.current))await new Promise(r=>setTimeout(r,60));
    if(!ytReady.current||!ytPlayer.current)throw new Error('Le lecteur YouTube est encore en cours de chargement. Relance la capture.');
    if(c.youtubeId!==youtubeId)throw new Error('La vidéo YouTube active ne correspond plus à ce clip.');
-   try{const CropTargetApi=(window as any).CropTarget;if(CropTargetApi?.fromElement&&typeof (track as any).cropTo==='function'){const target=await CropTargetApi.fromElement(playerWrap.current);await (track as any).cropTo(target)}else{console.warn('Region Capture indisponible : enregistrement de l’onglet partagé sans recadrage.');notify('Recadrage automatique indisponible : la capture continue sur l’onglet partagé.')}}catch(cropError){console.warn('Recadrage du lecteur impossible, capture de l’onglet complet :',cropError);notify('Recadrage automatique impossible : la capture continue sur l’onglet partagé.')}
+   try{const CropTargetApi=(window as any).CropTarget;if(!CropTargetApi?.fromElement||typeof (track as any).cropTo!=='function')throw new Error('La capture recadrée du lecteur nécessite Chrome ou Edge sur ordinateur.');const target=await CropTargetApi.fromElement(playerWrap.current);await (track as any).cropTo(target)}catch(cropError){console.error('Region Capture impossible :',cropError);throw new Error('Chrome ne partage pas l’onglet TactiCUT courant. Dans le sélecteur de partage, choisis « Cet onglet » (TactiCUT), pas un autre onglet ni une fenêtre. Relance ensuite la capture.')}
    const supportedTypes=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].filter(type=>MediaRecorder.isTypeSupported(type));
    const recorderOptions:MediaRecorderOptions={videoBitsPerSecond:6000000,audioBitsPerSecond:128000};
    if(supportedTypes.length)recorderOptions.mimeType=supportedTypes[0];
