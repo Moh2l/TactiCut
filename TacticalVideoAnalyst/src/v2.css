@@ -4035,3 +4035,15 @@
 }
 .v2-ppt-slide-image-dropzone:hover .v2-ppt-image-replace-hint,
 .v2-ppt-slide-image-dropzone:focus-visible .v2-ppt-image-replace-hint{opacity:1}
+
+
+/* Réglage du cadrage des images intégrées dans les zones des modèles. */
+.v2-slide-image-wrap{overflow:hidden!important;position:relative!important}
+.v2-slide-image-wrap>img{display:block;width:100%;height:100%;transition:transform .08s ease;will-change:transform}
+.v2-ppt-image-adjust{display:grid;gap:10px;width:min(100%,900px);margin:12px auto 0;padding:13px 16px;border:1px solid rgba(151,177,200,.25);border-radius:10px;background:rgba(13,29,45,.72);box-sizing:border-box}
+.v2-ppt-image-adjust-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#e5edf6;font-size:13px}
+.v2-ppt-image-adjust-head button{padding:6px 10px;border:1px solid #36516a;border-radius:7px;background:#14283d;color:#dce9f5;cursor:pointer}
+.v2-ppt-image-adjust>label{display:grid;grid-template-columns:155px minmax(0,1fr) 52px;align-items:center;gap:12px;color:#b9cbdc;font-size:12px}
+.v2-ppt-image-adjust input[type=range]{width:100%;accent-color:#168fc5;cursor:pointer}
+.v2-ppt-image-adjust output{text-align:right;color:#e5edf6;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.v2-ppt-image-adjust>label{grid-template-columns:1fr 2fr 44px;gap:7px}.v2-ppt-image-adjust{padding:11px}}
