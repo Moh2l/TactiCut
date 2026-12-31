@@ -4406,20 +4406,3 @@
 .v2-ppt-canvas [contenteditable="true"]{
   cursor:text!important;
 }
-
-
-/* Zone d'ajout rapide de texte sur une diapositive vierge. */
-.v2-ppt-canvas .v2-ppt-blank-text-dropzone{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(42%,420px);min-height:110px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:8px;padding:20px;
-  border:1.5px dashed rgba(92,178,225,.72);border-radius:12px;
-  background:rgba(21,54,78,.28);color:rgba(226,242,252,.94);
-  text-align:center;cursor:pointer;z-index:5;transition:background .16s,border-color .16s;
-}
-.v2-ppt-canvas .v2-ppt-blank-text-dropzone:hover{
-  background:rgba(31,91,127,.38);border-color:#55b8eb;
-}
-.v2-ppt-canvas .v2-ppt-blank-text-dropzone svg{color:#55b8eb}
-.v2-ppt-canvas .v2-ppt-blank-text-dropzone b{font-size:15px;font-weight:650}
-.v2-ppt-canvas .v2-ppt-blank-text-dropzone span{font-size:12px;opacity:.76}
