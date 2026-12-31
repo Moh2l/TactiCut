@@ -100,10 +100,6 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const [canUndo,setCanUndo]=useState(false);
   const [canRedo,setCanRedo]=useState(false);
   const [showIconPicker,setShowIconPicker]=useState(false);
-  const fontChoices=[{value:'Arial, sans-serif',label:'Arial'},{value:'Helvetica, Arial, sans-serif',label:'Helvetica'},{value:'Georgia, serif',label:'Georgia'},{value:'"Times New Roman", serif',label:'Times New Roman'},{value:'Verdana, sans-serif',label:'Verdana'},{value:'"Trebuchet MS", sans-serif',label:'Trebuchet MS'},{value:'"Courier New", monospace',label:'Courier New'},{value:'Impact, sans-serif',label:'Impact'}];
-  const selectedTextFont=selectedElement?.kind==='text'?selectedElement.fontFamily||'Arial, sans-serif':selectedCore==='title'?slide.titleFontFamily||'Arial, sans-serif':selectedCore==='subtitle'?slide.subtitleFontFamily||'Arial, sans-serif':selectedCore==='body'?slide.bodyFontFamily||'Arial, sans-serif':'Arial, sans-serif';
-  const canChangeFont=selectedElement?.kind==='text'||selectedCore==='title'||selectedCore==='subtitle'||selectedCore==='body';
-  const changeSelectedFont=(fontFamily:string)=>{if(selectedElement?.kind==='text')onElementChange(selectedElement.id,{fontFamily});else if(selectedCore==='title')onSlideChange({titleFontFamily:fontFamily});else if(selectedCore==='subtitle')onSlideChange({subtitleFontFamily:fontFamily});else if(selectedCore==='body')onSlideChange({bodyFontFamily:fontFamily});};
   const [corePreview,setCorePreview]=useState<{kind:'title'|'subtitle'|'body'|'icon';x:number;y:number}|null>(null);
   const coreDrag=useRef<{kind:'title'|'subtitle'|'body'|'icon';startX:number;startY:number;x:number;y:number;rect:DOMRect}|null>(null);
   const [zonePreview,setZonePreview]=useState<{kind:'copy'|'image';x:number;y:number}|null>(null);
@@ -123,6 +119,10 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const slideImageInput=useRef<HTMLInputElement>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
   const selectedCore=selected==='core-title'?'title':selected==='core-subtitle'?'subtitle':selected==='core-body'?'body':selected==='core-icon'?'icon':selected==='core-image'?'image':null;
+  const fontChoices=[{value:'Arial, sans-serif',label:'Arial'},{value:'Helvetica, Arial, sans-serif',label:'Helvetica'},{value:'Georgia, serif',label:'Georgia'},{value:'"Times New Roman", serif',label:'Times New Roman'},{value:'Verdana, sans-serif',label:'Verdana'},{value:'"Trebuchet MS", sans-serif',label:'Trebuchet MS'},{value:'"Courier New", monospace',label:'Courier New'},{value:'Impact, sans-serif',label:'Impact'}];
+  const selectedTextFont=selectedElement?.kind==='text'?selectedElement.fontFamily||'Arial, sans-serif':selectedCore==='title'?slide.titleFontFamily||'Arial, sans-serif':selectedCore==='subtitle'?slide.subtitleFontFamily||'Arial, sans-serif':selectedCore==='body'?slide.bodyFontFamily||'Arial, sans-serif':'Arial, sans-serif';
+  const canChangeFont=selectedElement?.kind==='text'||selectedCore==='title'||selectedCore==='subtitle'||selectedCore==='body';
+  const changeSelectedFont=(fontFamily:string)=>{if(selectedElement?.kind==='text')onElementChange(selectedElement.id,{fontFamily});else if(selectedCore==='title')onSlideChange({titleFontFamily:fontFamily});else if(selectedCore==='subtitle')onSlideChange({subtitleFontFamily:fontFamily});else if(selectedCore==='body')onSlideChange({bodyFontFamily:fontFamily});};
   const SlideIcon=icons[slide.icon]||Target;
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
   const removeSelected=()=>{if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null)};
