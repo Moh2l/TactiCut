@@ -54,15 +54,22 @@ export type PresentationSlide = {
 const PRESENTATION_COLOR_PALETTE:string[]=["#FFFFFF","#F3F4F6","#D1D5DB","#9CA3AF","#6B7280","#374151","#111827","#000000","#FEE2E2","#FCA5A5","#EF4444","#B91C1C","#7F1D1D","#FFEDD5","#FDBA74","#F97316","#C2410C","#7C2D12","#FEF3C7","#FDE047","#EAB308","#A16207","#713F12","#ECFCCB","#BEF264","#84CC16","#4D7C0F","#365314","#D1FAE5","#6EE7B7","#10B981","#047857","#064E3B","#CCFBF1","#5EEAD4","#14B8A6","#0F766E","#134E4A","#CFFAFE","#67E8F9","#06B6D4","#0E7490","#164E63","#DBEAFE","#60A5FA","#2563EB","#1E40AF","#1E3A8A","#EDE9FE","#A78BFA"];
 
 function PresentationColorPicker({label,value,recentColors,onChange}:{label:string;value:string;recentColors:string[];onChange:(color:string)=>void}){
-  return <div className="v2-ppt-color-picker" role="group" aria-label={label}>
-    <div className="v2-ppt-color-picker-heading"><span>{label}</span><strong>{value.toUpperCase()}</strong></div>
-    <div className="v2-ppt-color-swatches" aria-label="Palette de 50 couleurs">
-      {PRESENTATION_COLOR_PALETTE.map(color=><button key={color} type="button" title={color} aria-label={`Choisir la couleur ${color}`} aria-pressed={value.toLowerCase()===color.toLowerCase()} style={{backgroundColor:color}} onClick={()=>onChange(color)}/>)}
-    </div>
-    <div className="v2-ppt-color-picker-footer">
-      <div className="v2-ppt-recent-colors"><span>Récentes</span>{recentColors.length?recentColors.map((color,index)=><button key={color+'-'+index} type="button" title={color} aria-label={`Réutiliser ${color}`} style={{backgroundColor:color}} onClick={()=>onChange(color)}/>):<small>Aucune</small>}</div>
-      <label className="v2-ppt-custom-color"><span>Couleur personnalisée</span><input type="color" aria-label={`Choisir une couleur exacte pour ${label}`} value={value} onChange={event=>onChange(event.target.value)}/></label>
-    </div>
+  const [open,setOpen]=useState(false);
+  return <div className="v2-ppt-color-picker">
+    <button className="v2-ppt-color-trigger" type="button" aria-expanded={open} onClick={()=>setOpen(current=>!current)} title={`Choisir la couleur : ${label}`}>
+      <span className="v2-ppt-color-current" style={{backgroundColor:value}}/>
+      <span>{label}</span>
+    </button>
+    {open&&<div className="v2-ppt-color-popover">
+      <div className="v2-ppt-color-picker-heading"><span>{label}</span><strong>{value.toUpperCase()}</strong></div>
+      <div className="v2-ppt-color-swatches" aria-label="Palette de 50 couleurs">
+        {PRESENTATION_COLOR_PALETTE.map(color=><button key={color} type="button" title={color} aria-label={`Choisir la couleur ${color}`} aria-pressed={value.toLowerCase()===color.toLowerCase()} style={{backgroundColor:color}} onClick={()=>{onChange(color);setOpen(false);}}/>)}
+      </div>
+      <div className="v2-ppt-color-picker-footer">
+        <div className="v2-ppt-recent-colors"><span>5 dernières couleurs</span>{recentColors.length?recentColors.map((color,index)=><button key={color+'-'+index} type="button" title={color} aria-label={`Réutiliser ${color}`} style={{backgroundColor:color}} onClick={()=>{onChange(color);setOpen(false);}}/>):<small>Aucune</small>}</div>
+        <label className="v2-ppt-custom-color"><span>Zone chromatique</span><input type="color" aria-label={`Choisir une couleur exacte pour ${label}`} value={value} onChange={event=>onChange(event.target.value)}/></label>
+      </div>
+    </div>}
   </div>;
 }
 
