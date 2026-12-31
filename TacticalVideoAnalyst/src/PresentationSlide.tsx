@@ -104,7 +104,7 @@ type EditorProps={
 
 function ShapeGraphic({shape,color,opacity}:{shape:NonNullable<SlideElement['shapeType']>;color:string;opacity:number}){
  const common={fill:shape==='line'||shape==='arrow'?'none':color,stroke:color,strokeWidth:shape==='line'||shape==='arrow'?5:3,strokeLinejoin:'round' as const,strokeLinecap:'round' as const,opacity};
- return <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">{shape==='line'?<line x1="8" y1="50" x2="92" y2="50" {...common}/>:shape==='arrow'?<><line x1="8" y1="50" x2="78" y2="50" {...common}/><path d="M62 25 L90 50 L62 75" fill="none" {...common}/></>:shape==='circle'?<circle cx="50" cy="50" r="43" {...common}/>:shape==='rectangle'?<rect x="5" y="18" width="90" height="64" rx="2" {...common}/>:shape==='triangle'?<polygon points="50,7 95,90 5,90" {...common}/>:shape==='pentagon'?<polygon points="50,5 97,39 79,94 21,94 3,39" {...common}/>:<polygon points="25,5 75,5 98,50 75,95 25,95 2,50" {...common}/>}</svg>;
+ return <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">{shape==='line'?<line x1="8" y1="50" x2="92" y2="50" {...common}/>:shape==='arrow'?<><line x1="8" y1="50" x2="78" y2="50" {...common}/><path d="M62 25 L90 50 L62 75" {...common}/></>:shape==='circle'?<circle cx="50" cy="50" r="43" {...common}/>:shape==='rectangle'?<rect x="5" y="18" width="90" height="64" rx="2" {...common}/>:shape==='triangle'?<polygon points="50,7 95,90 5,90" {...common}/>:shape==='pentagon'?<polygon points="50,5 97,39 79,94 21,94 3,39" {...common}/>:<polygon points="25,5 75,5 98,50 75,95 25,95 2,50" {...common}/>}</svg>;
 }
 
 export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport,onSlideImageImport}:EditorProps){
