@@ -30,6 +30,7 @@ export type PresentationSlide = {
   imagePositionX?:number;
   imagePositionY?:number;
   titleX?:number; titleY?:number; subtitleX?:number; subtitleY?:number; bodyX?:number; bodyY?:number; iconX?:number; iconY?:number;
+  titleFontSize?:number; subtitleFontSize?:number; bodyFontSize?:number; iconSize?:number;
   titleFontFamily?:string; subtitleFontFamily?:string; bodyFontFamily?:string;
   copyZoneX?:number;
   copyZoneY?:number;
@@ -112,7 +113,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);setCanUndo(historyPast.current.length>0);setCanRedo(true);onSlideChange(previous);};
   const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);setCanUndo(true);setCanRedo(historyFuture.current.length>0);onSlideChange(next);};
   const drag=useRef<{id:string;node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect}|null>(null);
-  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect}|null>(null);
+  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const slideImageInput=useRef<HTMLInputElement>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
@@ -125,7 +126,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
   const removeSelected=()=>{if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null)};
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
-    if(!moveMode||(event.target as HTMLElement).closest('[contenteditable="true"]'))return;
+    if(!moveMode||((event.target as HTMLElement).closest('[contenteditable="true"]')&&!editing))return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);setSelected(element.id);
     drag.current={id:element.id,node:event.currentTarget,startX:event.clientX,startY:event.clientY,x:element.x,y:element.y,dx:0,dy:0,rect};
@@ -175,15 +176,37 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const node=event.currentTarget.parentElement;if(!node)return;const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     resize.current={id:element.id,node,startX:event.clientX,startY:event.clientY,width:element.width,height:element.height??node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect};setSelected(element.id);
   };
+  const startCoreResize=(event:PointerEvent<HTMLSpanElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
+    event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
+    const node=event.currentTarget.parentElement;if(!node)return;
+    const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
+    const key=kind+'FontSize',base=kind==='icon'?(slide.iconSize??48):Number((slide as any)[key]??(kind==='title'?52:kind==='subtitle'?16:21));
+    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base};
+    setSelected('core-'+kind);
+  };
   const moveResize=(event:React.PointerEvent<HTMLSpanElement>)=>{
     const d=resize.current;if(!d)return;
     d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
+    if(d.core){
+      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+d.dy*1.25));
+      if(d.core==='icon'){d.node.style.setProperty('--ppt-icon-size',size+'px');}
+      else d.node.style.fontSize=size+'px';
+      return;
+    }
     d.node.style.width=`${Math.max(5,Math.min(100,d.width+d.dx/d.rect.width*100))}%`;
     d.node.style.height=`${Math.max(4,Math.min(100,d.height+d.dy/d.rect.height*100))}%`;
   };
   const stopResize=()=>{
-    const d=resize.current;if(!d)return;const width=Math.max(5,Math.min(100,d.width+d.dx/d.rect.width*100)),height=Math.max(4,Math.min(100,d.height+d.dy/d.rect.height*100));
-    d.node.style.width=`${width}%`;d.node.style.height=`${height}%`;resize.current=null;
+    const d=resize.current;if(!d)return;resize.current=null;
+    if(d.core){
+      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+d.dy*1.25));
+      d.node.style.fontSize='';d.node.style.removeProperty('--ppt-icon-size');
+      if(d.core==='icon')onSlideChange({iconSize:size});
+      else onSlideChange({[d.core+'FontSize']:size} as Partial<PresentationSlide>);
+      return;
+    }
+    const width=Math.max(5,Math.min(100,d.width+d.dx/d.rect.width*100)),height=Math.max(4,Math.min(100,d.height+d.dy/d.rect.height*100));
+    d.node.style.width=`${width}%`;d.node.style.height=`${height}%`;
     if(d.dx||d.dy)onElementChange(d.id,{width,height});
   };
   return <div className="v2-presentation-editor">
@@ -230,14 +253,14 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
           <div className="v2-slide-accent" style={{background:slide.accent}}/>
           <div className="v2-slide-inner">
             <div className="v2-slide-copy" style={{transform:`translate(${slide.copyZoneX??0}%,${slide.copyZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'copy')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag}>
-              {slide.icon&&<div className={'v2-slide-icon v2-ppt-selectable '+(selected==='core-icon'?'v2-ppt-core-selected':'')} style={{color:slide.accent}} title="Double-cliquer pour changer l’icône" onClick={e=>{e.stopPropagation();setSelected('core-icon')}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();setSelected('core-icon');setShowIconPicker(true)}} onPointerDown={e=>startCoreDrag(e,'icon')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag}><SlideIcon/></div>}
-              <div className={'v2-slide-subtitle v2-ppt-editable v2-ppt-selectable '+(selected==='core-subtitle'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-subtitle')}} onPointerDown={e=>startCoreDrag(e,'subtitle')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('subtitle'),fontFamily:slide.subtitleFontFamily||undefined}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}</div>
-              <h1 className={'v2-ppt-editable v2-ppt-selectable '+(selected==='core-title'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-title')}} onPointerDown={e=>startCoreDrag(e,'title')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('title'),fontFamily:slide.titleFontFamily||undefined}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}</h1>
-              <p className={'v2-ppt-editable v2-ppt-body v2-ppt-selectable '+(selected==='core-body'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-body')}} onPointerDown={e=>startCoreDrag(e,'body')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('body'),fontFamily:slide.bodyFontFamily||undefined}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}</p>
+              {slide.icon&&<div className={'v2-slide-icon v2-ppt-selectable '+(selected==='core-icon'?'v2-ppt-core-selected':'')} style={{color:slide.accent,'--ppt-icon-size':(slide.iconSize??48)+'px'} as React.CSSProperties} title="Double-cliquer pour changer l’icône" onClick={e=>{e.stopPropagation();setSelected('core-icon')}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();setSelected('core-icon');setShowIconPicker(true)}} onPointerDown={e=>startCoreDrag(e,'icon')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag}><SlideIcon/><span className="v2-ppt-selection-handle" role="presentation" title="Redimensionner" onPointerDown={e=>startCoreResize(e,'icon')} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}/></div>}
+              <div className={'v2-slide-subtitle v2-ppt-editable v2-ppt-selectable '+(selected==='core-subtitle'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-subtitle')}} onPointerDown={e=>startCoreDrag(e,'subtitle')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('subtitle'),fontFamily:slide.subtitleFontFamily||undefined,fontSize:slide.subtitleFontSize||undefined}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('subtitle',e.currentTarget.innerText)}>{slide.subtitle}{selected==='core-subtitle'&&<span className="v2-ppt-selection-handle" role="presentation" title="Redimensionner" onPointerDown={e=>startCoreResize(e,'subtitle')} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}/>}</div>
+              <h1 className={'v2-ppt-editable v2-ppt-selectable '+(selected==='core-title'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-title')}} onPointerDown={e=>startCoreDrag(e,'title')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('title'),fontFamily:slide.titleFontFamily||undefined,fontSize:slide.titleFontSize||undefined}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('title',e.currentTarget.innerText)}>{slide.title}{selected==='core-title'&&<span className="v2-ppt-selection-handle" role="presentation" title="Redimensionner" onPointerDown={e=>startCoreResize(e,'title')} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}/>}</h1>
+              <p className={'v2-ppt-editable v2-ppt-body v2-ppt-selectable '+(selected==='core-body'?'v2-ppt-core-selected':'')} onClick={e=>{e.stopPropagation();setSelected('core-body')}} onPointerDown={e=>startCoreDrag(e,'body')} onPointerMove={moveCoreDrag} onPointerUp={stopCoreDrag} onPointerCancel={stopCoreDrag} style={{transform:coreTransform('body'),fontFamily:slide.bodyFontFamily||undefined,fontSize:slide.bodyFontSize||undefined}} contentEditable suppressContentEditableWarning onDoubleClick={e=>e.currentTarget.focus()} onBlur={e=>updateText('body',e.currentTarget.innerText)}>{slide.body}{selected==='core-body'&&<span className="v2-ppt-selection-handle" role="presentation" title="Redimensionner" onPointerDown={e=>startCoreResize(e,'body')} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}/>}</p>
             </div>
             {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" style={{transform:`translate(${slide.imageZoneX??0}%,${slide.imageZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'image')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag} title="Cliquer pour sélectionner · Double-cliquer pour importer ou remplacer l’image" onClick={e=>{e.stopPropagation();setSelected('core-image')}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
           </div>
-          {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',height:element.height!==undefined?element.height+'%':undefined,fontSize:element.fontSize+'px',color:element.color,fontFamily:element.fontFamily||undefined,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onDoubleClick={e=>{if(element.kind==='icon'){e.preventDefault();e.stopPropagation();setSelected(element.id);setShowIconPicker(true)}}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
+          {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} data-element-id={element.id} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',height:element.height!==undefined?element.height+'%':undefined,fontSize:element.fontSize+'px',color:element.color,fontFamily:element.fontFamily||undefined,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onDoubleClick={e=>{if(element.kind==='icon'){e.preventDefault();e.stopPropagation();setSelected(element.id);setShowIconPicker(true)}}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
             {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.kind==='frame'?<span aria-hidden="true"/>:<div contentEditable={editing&&selected===element.id} suppressContentEditableWarning onDoubleClick={e=>{e.stopPropagation();setSelected(element.id);setEditing(true);e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false)}}>{element.content}</div>}
             {selected===element.id&&<span className="v2-ppt-selection-handle" role="presentation" title="Redimensionner" onPointerDown={e=>startResize(e,element)} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}/>}
           </div>)}
