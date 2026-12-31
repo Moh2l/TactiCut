@@ -31,6 +31,7 @@ export type PresentationSlide = {
   imagePositionY?:number;
   titleX?:number; titleY?:number; subtitleX?:number; subtitleY?:number; bodyX?:number; bodyY?:number; iconX?:number; iconY?:number;
   titleFontSize?:number; subtitleFontSize?:number; bodyFontSize?:number; iconSize?:number;
+  titleScale?:number; subtitleScale?:number; bodyScale?:number; iconScale?:number;
   titleFontFamily?:string; subtitleFontFamily?:string; bodyFontFamily?:string;
   copyZoneX?:number;
   copyZoneY?:number;
@@ -149,14 +150,14 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   };
   const moveCoreDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
     const d=coreDrag.current;if(!d||d.node!==event.currentTarget)return;d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
-    d.node.style.transform=`translate(${d.x}%,${d.y}%) translate3d(${d.dx}px,${d.dy}px,0)`;
+    d.node.style.transform=`translate(${d.x}%,${d.y}%) scale(${Number((slide as any)[d.kind+'Scale']??1)}) translate3d(${d.dx}px,${d.dy}px,0)`;
   };
   const stopCoreDrag=()=>{
     const d=coreDrag.current;if(!d)return;const x=d.x+d.dx/d.rect.width*100,y=d.y+d.dy/d.rect.height*100;
-    d.node.style.transform=`translate(${x}%,${y}%)`;coreDrag.current=null;
+    d.node.style.transform=`translate(${x}%,${y}%) scale(${Number((slide as any)[d.kind+'Scale']??1)})`;coreDrag.current=null;
     if(d.dx||d.dy)onSlideChange({[d.kind+'X']:x,[d.kind+'Y']:y} as Partial<PresentationSlide>);
   };
-  const coreTransform=(kind:'title'|'subtitle'|'body'|'icon')=>`translate(${Number((slide as any)[kind+'X']??0)}%,${Number((slide as any)[kind+'Y']??0)}%)`;
+  const coreTransform=(kind:'title'|'subtitle'|'body'|'icon')=>`translate(${Number((slide as any)[kind+'X']??0)}%,${Number((slide as any)[kind+'Y']??0)}%) scale(${Number((slide as any)[kind+'Scale']??1)})`;
   const startZoneDrag=(event:PointerEvent<HTMLDivElement>,kind:'copy'|'image')=>{
     if(!moveMode)return;const node=event.currentTarget,rect=node.getBoundingClientRect();event.preventDefault();event.stopPropagation();node.setPointerCapture(event.pointerId);
     const x=kind==='copy'?(slide.copyZoneX??0):(slide.imageZoneX??0),y=kind==='copy'?(slide.copyZoneY??0):(slide.imageZoneY??0);
@@ -181,7 +182,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const node=event.currentTarget.parentElement;if(!node)return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     const key=kind+'FontSize',base=kind==='icon'?(slide.iconSize??48):Number((slide as any)[key]??(kind==='title'?52:kind==='subtitle'?16:21));
-    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base};
+    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base*(Number((slide as any)[kind+'Scale']??1))};
     setSelected('core-'+kind);
   };
   const moveResize=(event:React.PointerEvent<HTMLSpanElement>)=>{
@@ -189,8 +190,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
     if(d.core){
       const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+d.dy*1.25));
-      if(d.core==='icon'){d.node.style.setProperty('--ppt-icon-size',size+'px');}
-      else d.node.style.fontSize=size+'px';
+      const scale=size/(d.initialSize||24)*(Number((slide as any)[d.core+'Scale']??1));
+      d.node.style.transform=`translate(${Number((slide as any)[d.core+'X']??0)}%,${Number((slide as any)[d.core+'Y']??0)}%) scale(${scale})`;
       return;
     }
     d.node.style.width=`${Math.max(5,Math.min(100,d.width+d.dx/d.rect.width*100))}%`;
@@ -200,9 +201,9 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const d=resize.current;if(!d)return;resize.current=null;
     if(d.core){
       const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+d.dy*1.25));
-      d.node.style.fontSize='';d.node.style.removeProperty('--ppt-icon-size');
-      if(d.core==='icon')onSlideChange({iconSize:size});
-      else onSlideChange({[d.core+'FontSize']:size} as Partial<PresentationSlide>);
+      d.node.style.transform='';
+      const scale=size/(d.initialSize||24)*(Number((slide as any)[d.core+'Scale']??1));
+      onSlideChange({[d.core+'Scale']:scale} as Partial<PresentationSlide>);
       return;
     }
     const width=Math.max(5,Math.min(100,d.width+d.dx/d.rect.width*100)),height=Math.max(4,Math.min(100,d.height+d.dy/d.rect.height*100));
