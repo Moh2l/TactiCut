@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, Flag, ImagePlus, Italic, Lightbulb, Move, Palette, Redo2, Shield, Star, Square, Target, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Handshake, ImagePlus, Italic, Lightbulb, Move, Palette, Redo2, Route, Shield, Star, Square, Target, Timer, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
@@ -41,7 +41,7 @@ export type PresentationSlide = {
   elements?:SlideElement[];
 };
 
-const icons:Record<string,any>={activity:Activity,flag:Flag,idea:Lightbulb,shield:Shield,star:Star,target:Target,trophy:Trophy,team:Users,energy:Zap};
+const icons:Record<string,any>={activity:Activity,flag:Flag,idea:Lightbulb,shield:Shield,star:Star,target:Target,trophy:Trophy,team:Users,energy:Zap,clock:Clock,coordination:Handshake,statistics:ChartNoAxesCombined,intensity:Gauge,timer:Timer,trajectory:Route,goal:Goal,precision:Crosshair,movement:Footprints};
 
 export const createClassicSlide=(template:NonNullable<PresentationSlide['template']>='bullets',theme:'dark'|'light'='dark'):PresentationSlide=>{
   const presets:Record<NonNullable<PresentationSlide['template']>,{title:string;subtitle:string;body:string;icon:string;layout:PresentationSlide['layout'];elements?:Array<{content:string;x:number;y:number;width:number;fontSize?:number;bold?:boolean}>}> = {
