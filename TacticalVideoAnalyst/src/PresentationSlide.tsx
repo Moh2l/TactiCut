@@ -51,6 +51,21 @@ export type PresentationSlide = {
   elements?:SlideElement[];
 };
 
+const PRESENTATION_COLOR_PALETTE:string[]=["#FFFFFF","#F3F4F6","#D1D5DB","#9CA3AF","#6B7280","#374151","#111827","#000000","#FEE2E2","#FCA5A5","#EF4444","#B91C1C","#7F1D1D","#FFEDD5","#FDBA74","#F97316","#C2410C","#7C2D12","#FEF3C7","#FDE047","#EAB308","#A16207","#713F12","#ECFCCB","#BEF264","#84CC16","#4D7C0F","#365314","#D1FAE5","#6EE7B7","#10B981","#047857","#064E3B","#CCFBF1","#5EEAD4","#14B8A6","#0F766E","#134E4A","#CFFAFE","#67E8F9","#06B6D4","#0E7490","#164E63","#DBEAFE","#60A5FA","#2563EB","#1E40AF","#1E3A8A","#EDE9FE","#A78BFA"];
+
+function PresentationColorPicker({label,value,recentColors,onChange}:{label:string;value:string;recentColors:string[];onChange:(color:string)=>void}){
+  return <div className="v2-ppt-color-picker" role="group" aria-label={label}>
+    <div className="v2-ppt-color-picker-heading"><span>{label}</span><strong>{value.toUpperCase()}</strong></div>
+    <div className="v2-ppt-color-swatches" aria-label="Palette de 50 couleurs">
+      {PRESENTATION_COLOR_PALETTE.map(color=><button key={color} type="button" title={color} aria-label={`Choisir la couleur ${color}`} aria-pressed={value.toLowerCase()===color.toLowerCase()} style={{backgroundColor:color}} onClick={()=>onChange(color)}/>)}
+    </div>
+    <div className="v2-ppt-color-picker-footer">
+      <div className="v2-ppt-recent-colors"><span>Récentes</span>{recentColors.length?recentColors.map((color,index)=><button key={color+'-'+index} type="button" title={color} aria-label={`Réutiliser ${color}`} style={{backgroundColor:color}} onClick={()=>onChange(color)}/>):<small>Aucune</small>}</div>
+      <label className="v2-ppt-custom-color"><span>Couleur personnalisée</span><input type="color" aria-label={`Choisir une couleur exacte pour ${label}`} value={value} onChange={event=>onChange(event.target.value)}/></label>
+    </div>
+  </div>;
+}
+
 const icons:Record<string,any>={activity:Activity,flag:Flag,idea:Lightbulb,shield:Shield,star:Star,target:Target,trophy:Trophy,team:Users,energy:Zap,clock:Clock,coordination:Handshake,statistics:ChartNoAxesCombined,intensity:Gauge,timer:Timer,trajectory:Route,goal:Goal,precision:Crosshair,movement:Footprints};
 
 export const createClassicSlide=(template:NonNullable<PresentationSlide['template']>='bullets',theme:'dark'|'light'='dark'):PresentationSlide=>{
@@ -117,6 +132,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const [canUndo,setCanUndo]=useState(false);
   const [canRedo,setCanRedo]=useState(false);
   const [showIconPicker,setShowIconPicker]=useState(false);
+  const [recentColors,setRecentColors]=useState<string[]>(()=>{try{return JSON.parse(window.localStorage.getItem('tacticut-presentation-recent-colors')||'[]').filter((c:unknown)=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)).slice(0,5);}catch{return [];}});
+  const applyColor=(color:string,apply:(color:string)=>void)=>{setRecentColors(previous=>{const next=[color,...previous.filter(item=>item.toLowerCase()!==color.toLowerCase())].slice(0,5);try{window.localStorage.setItem('tacticut-presentation-recent-colors',JSON.stringify(next));}catch{}return next;});apply(color);};
   const coreDrag=useRef<{kind:'title'|'subtitle'|'body'|'icon';node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect}|null>(null);
   const zoneDrag=useRef<{kind:'copy'|'image';node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect}|null>(null);
   const historyPast=useRef<PresentationSlide[]>([]);
@@ -280,14 +297,14 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
           <button type="button" title="Italique" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{italic:!selectedElement.italic})}><Italic size={17}/></button>
           <button type="button" title="Souligné" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{underline:!selectedElement.underline})}><Underline size={17}/></button>
           <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement||selectedElement.kind!=='text'} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
-          <label title={selectedElement?.kind==='shape'?'Couleur de la forme':'Couleur du texte'}><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
+          <div className="v2-ppt-color-picker-wrap"><Palette size={17}/><PresentationColorPicker label={selectedElement?.kind==='shape'?'Forme':'Texte'} value={selectedElement?.color||slide.textColor} recentColors={recentColors} onChange={color=>applyColor(color,selectedElement?value=>onElementChange(selectedElement.id,{color:value}):value=>onSlideChange({textColor:value}))}/></div>
           <label title="Opacité de l’élément sélectionné">Opacité<input aria-label="Opacité de l’élément sélectionné" type="range" min="0" max="100" value={Math.round(selectedOpacity*100)} disabled={!canChangeOpacity} onChange={e=>changeSelectedOpacity(Number(e.target.value))}/><output>{Math.round(selectedOpacity*100)} %</output></label>
         </div>
       </div>
       <div className="v2-ppt-toolbar-row">
         <div className="v2-ppt-toolbar-group v2-ppt-background-control">
-          <label title="Couleur du liseré gauche">Liseré<input aria-label="Couleur du liseré gauche" type="color" value={slide.accent||'#008db0'} onChange={e=>onSlideChange({accent:e.target.value})}/></label>
-          <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
+          <PresentationColorPicker label="Liseré" value={slide.accent||'#008db0'} recentColors={recentColors} onChange={color=>applyColor(color,value=>onSlideChange({accent:value}))}/>
+          <PresentationColorPicker label="Fond" value={slide.background} recentColors={recentColors} onChange={color=>applyColor(color,value=>onSlideChange({background:value}))}/>
         </div>
         <div className="v2-ppt-toolbar-divider"/>
         <div className="v2-ppt-toolbar-group">
