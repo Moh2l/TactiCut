@@ -209,7 +209,11 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const stopResize=()=>{
     const d=resize.current;if(!d)return;resize.current=null;
     if(d.core){
-      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+d.dy*1.25));
+      const dir=d.direction||'se';
+      const horizontal=dir.includes('e')?d.dx:dir.includes('w')?-d.dx:0;
+      const vertical=dir.includes('s')?d.dy:dir.includes('n')?-d.dy:0;
+      const delta=Math.abs(horizontal)>0&&Math.abs(vertical)>0?(Math.abs(horizontal)>Math.abs(vertical)?horizontal:vertical):(horizontal||vertical);
+      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta*1.25));
       d.node.style.transform='';
       const scale=size/(d.initialSize||24)*(Number((slide as any)[d.core+'Scale']??1));
       onSlideChange({[d.core+'Scale']:scale} as Partial<PresentationSlide>);
