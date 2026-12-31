@@ -135,7 +135,6 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const imageTargetId=useRef<string|null>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
   const selectedElements=(slide.elements||[]).filter(e=>selectedIds.includes(e.id));
-  const selectedShape=selectedElement?.kind==='shape'?selectedElement:null;
   const shapeChoices:[NonNullable<SlideElement['shapeType']>,string,any][]=[['line','Trait',Minus],['arrow','Flèche',ArrowRight],['circle','Cercle',Circle],['rectangle','Rectangle',Square],['triangle','Triangle',Triangle],['pentagon','Pentagone',Pentagon],['hexagon','Hexagone',Hexagon]];
   const reorderSelected=(mode:'front'|'forward'|'backward'|'back')=>{if(!selectedElement)return;const elements=[...(slide.elements||[])];const targets=selectedElement.groupId?elements.filter(e=>e.groupId===selectedElement.groupId):elements.filter(e=>selectedIds.includes(e.id));const max=Math.max(5,...elements.map(e=>e.zIndex??5));const min=Math.min(5,...elements.map(e=>e.zIndex??5));const z=Math.max(...targets.map(e=>e.zIndex??5));const next=mode==='front'?max+1:mode==='back'?Math.max(1,min-1):mode==='forward'?z+1:Math.max(1,z-1);onSlideChange({elements:elements.map(e=>targets.some(t=>t.id===e.id)?{...e,zIndex:next}:e)});};
   const groupSelected=()=>{if(selectedElements.length<2)return;const groupId='group-'+Math.random().toString(36).slice(2,10);onSlideChange({elements:(slide.elements||[]).map(e=>selectedIds.includes(e.id)?{...e,groupId}:e)});};
