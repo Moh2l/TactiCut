@@ -4276,3 +4276,11 @@
   pointer-events:auto!important;
 }
 .v2-ppt-selection-handle:hover{transform:scale(1.12)}
+
+/* Handles unifiés : déplacement des icônes et redimensionnement des éléments natifs */
+.v2-ppt-canvas .v2-slide-icon{position:relative;touch-action:none}
+.v2-ppt-canvas .v2-slide-icon svg{width:var(--ppt-icon-size,48px)!important;height:var(--ppt-icon-size,48px)!important}
+.v2-ppt-canvas .v2-ppt-editable{position:relative}
+.v2-ppt-canvas .v2-ppt-core-selected{outline:2px solid #35a9e4;outline-offset:4px}
+.v2-ppt-canvas .v2-ppt-selectable{touch-action:none}
+.v2-ppt-canvas .v2-ppt-selection-handle{pointer-events:auto}
