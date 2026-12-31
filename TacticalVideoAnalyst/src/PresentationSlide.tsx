@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowRight, ArrowUp, Bold, BringToFront, Circle, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Group, Handshake, Hexagon, ImagePlus, Italic, Layers, Lightbulb, Minus, Palette, Pentagon, Redo2, Route, SendToBack, Shield, Shapes, Star, Square, Target, Timer, Trash2, Trophy, Triangle, Type, Underline, Undo2, Ungroup, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowRight, ArrowUp, Bold, BringToFront, Circle, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Group, Handshake, Hexagon, ImagePlus, Italic, Lightbulb, Minus, Palette, Pentagon, Redo2, Route, SendToBack, Shield, Shapes, Star, Square, Target, Timer, Trash2, Trophy, Triangle, Type, Underline, Undo2, Ungroup, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
@@ -148,7 +148,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
   const removeSelected=()=>{if(selectedIds.length>1){onSlideChange({elements:(slide.elements||[]).filter(e=>!selectedIds.includes(e.id))});}else if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null);setSelectedIds([])};
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
-    if(event.shiftKey){event.preventDefault();event.stopPropagation();return;}\n    if(editing&&(event.target as HTMLElement).closest('[contenteditable="true"]'))return;
+    if(event.shiftKey){event.preventDefault();event.stopPropagation();return;}
+    if(editing&&(event.target as HTMLElement).closest('[contenteditable="true"]'))return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const members=element.groupId?(slide.elements||[]).filter(e=>e.groupId===element.groupId):[element];
@@ -199,7 +200,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const node=event.currentTarget.parentElement;if(!node)return;const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     const members=element.groupId?(slide.elements||[]).filter(e=>e.groupId===element.groupId):[element];
-    const left=Math.min(...members.map(e=>e.x)),top=Math.min(...members.map(e=>e.y)),right=Math.max(...members.map(e=>e.x+e.width)),bottom=Math.max(...members.map(e=>e.y+(e.height??(node.getBoundingClientRect().height/rect.height*100))));
+    const memberHeights=members.map(e=>{const el=canvas.current?.querySelector(`[data-element-id="${e.id}"]`) as HTMLElement|null;return e.height??(el?el.getBoundingClientRect().height/rect.height*100:6)});
+    const left=Math.min(...members.map(e=>e.x)),top=Math.min(...members.map(e=>e.y)),right=Math.max(...members.map(e=>e.x+e.width)),bottom=Math.max(...members.map((e,i)=>e.y+memberHeights[i]));
     resize.current={id:element.id,node,startX:event.clientX,startY:event.clientY,width:right-left,height:bottom-top,x:left,y:top,dx:0,dy:0,rect,direction:event.currentTarget.dataset.resizeDir||'se',members};setSelected(element.id);setSelectedIds(members.map(e=>e.id));setInteractionMode('resizing');
   };
   const startCoreResize=(event:PointerEvent<HTMLSpanElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
