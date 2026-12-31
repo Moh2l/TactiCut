@@ -4353,3 +4353,20 @@
 .v2-ppt-canvas .v2-ppt-handle-nw{left:-9px!important;top:-9px!important;cursor:nwse-resize!important}
 .v2-ppt-canvas .v2-ppt-handle-se{left:auto!important;right:-9px!important;top:auto!important;bottom:-9px!important;cursor:nwse-resize!important}
 .v2-ppt-canvas .v2-ppt-handle-sw{left:-9px!important;top:auto!important;bottom:-9px!important;cursor:nesw-resize!important}
+
+
+/* Interaction directe façon PowerPoint : sélection, déplacement et édition contextuelle. */
+.v2-ppt-canvas .v2-ppt-selectable,
+.v2-ppt-canvas .v2-slide-free-element,
+.v2-ppt-canvas .v2-slide-copy,
+.v2-ppt-canvas .v2-slide-image-wrap{
+  cursor:grab!important;
+}
+.v2-ppt-canvas .v2-ppt-selectable:active,
+.v2-ppt-canvas .v2-slide-free-element:active,
+.v2-ppt-canvas .v2-slide-copy:active,
+.v2-ppt-canvas .v2-slide-image-wrap:active{
+  cursor:grabbing!important;
+}
+.v2-ppt-canvas [contenteditable="true"]{cursor:text!important;touch-action:auto!important}
+.v2-ppt-canvas .v2-ppt-selection-handle{cursor:inherit!important}
