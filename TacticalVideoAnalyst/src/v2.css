@@ -4284,3 +4284,22 @@
 .v2-ppt-canvas .v2-ppt-core-selected{outline:2px solid #35a9e4;outline-offset:4px}
 .v2-ppt-canvas .v2-ppt-selectable{touch-action:none}
 .v2-ppt-canvas .v2-ppt-selection-handle{pointer-events:auto}
+
+
+/* Poignées de redimensionnement sur les quatre côtés et les quatre coins. */
+.v2-ppt-canvas .v2-ppt-selection-handle{
+  right:auto!important;bottom:auto!important;left:50%;top:50%;
+  width:12px!important;height:12px!important;
+  padding:0!important;border:2px solid #eaf8ff!important;border-radius:4px!important;
+  background:#168fc5!important;box-shadow:0 1px 5px rgba(0,0,0,.5)!important;
+  z-index:30!important;touch-action:none!important;pointer-events:auto!important;
+}
+.v2-ppt-canvas .v2-ppt-handle-n{left:50%;top:0;transform:translate(-50%,-50%);width:30px!important;height:9px!important;cursor:ns-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-s{left:50%;top:100%;transform:translate(-50%,-50%);width:30px!important;height:9px!important;cursor:ns-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-e{left:100%;top:50%;transform:translate(-50%,-50%);width:9px!important;height:30px!important;cursor:ew-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-w{left:0;top:50%;transform:translate(-50%,-50%);width:9px!important;height:30px!important;cursor:ew-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-ne{left:100%;top:0;transform:translate(-50%,-50%);cursor:nesw-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-nw{left:0;top:0;transform:translate(-50%,-50%);cursor:nwse-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-se{left:100%;top:100%;transform:translate(-50%,-50%);cursor:nwse-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-sw{left:0;top:100%;transform:translate(-50%,-50%);cursor:nesw-resize!important}
+.v2-ppt-canvas .v2-ppt-selection-handle:hover{filter:brightness(1.2)}
