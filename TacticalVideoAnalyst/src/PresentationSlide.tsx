@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Handshake, ImagePlus, Italic, Lightbulb, Move, Palette, Redo2, Route, Shield, Star, Square, Target, Timer, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Handshake, ImagePlus, Italic, Lightbulb, Palette, Redo2, Route, Shield, Star, Square, Target, Timer, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
@@ -99,7 +99,6 @@ type EditorProps={
 export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport,onSlideImageImport}:EditorProps){
   const [selected,setSelected]=useState<string|null>(null);
   const [editing,setEditing]=useState(false);
-  const [moveMode,setMoveMode]=useState(false);
   const [canUndo,setCanUndo]=useState(false);
   const [canRedo,setCanRedo]=useState(false);
   const [showIconPicker,setShowIconPicker]=useState(false);
@@ -117,6 +116,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number;direction?:string;x?:number;y?:number}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const slideImageInput=useRef<HTMLInputElement>(null);
+  const elementImageInput=useRef<HTMLInputElement>(null);
+  const imageTargetId=useRef<string|null>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
   const selectedCore=selected==='core-title'?'title':selected==='core-subtitle'?'subtitle':selected==='core-body'?'body':selected==='core-icon'?'icon':selected==='core-image'?'image':null;
   const fontChoices=[{value:'Arial, sans-serif',label:'Arial'},{value:'Helvetica, Arial, sans-serif',label:'Helvetica'},{value:'Georgia, serif',label:'Georgia'},{value:'"Times New Roman", serif',label:'Times New Roman'},{value:'Verdana, sans-serif',label:'Verdana'},{value:'"Trebuchet MS", sans-serif',label:'Trebuchet MS'},{value:'"Courier New", monospace',label:'Courier New'},{value:'Impact, sans-serif',label:'Impact'}];
@@ -127,7 +128,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
   const removeSelected=()=>{if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null)};
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
-    if(!moveMode||((event.target as HTMLElement).closest('[contenteditable="true"]')&&!editing))return;
+    if(editing&&(event.target as HTMLElement).closest('[contenteditable="true"]'))return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);setSelected(element.id);
     drag.current={id:element.id,node:event.currentTarget,startX:event.clientX,startY:event.clientY,x:element.x,y:element.y,dx:0,dy:0,rect};
@@ -144,7 +145,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     if(d.dx||d.dy)onElementChange(d.id,{x,y});
   };
   const startCoreDrag=(event:PointerEvent<HTMLDivElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
-    if(!moveMode)return;event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
+    if(editing)return;event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const node=event.currentTarget,rect=node.getBoundingClientRect(),x=Number((slide as any)[kind+'X']??0),y=Number((slide as any)[kind+'Y']??0);
     coreDrag.current={kind,node,startX:event.clientX,startY:event.clientY,x,y,dx:0,dy:0,rect};setSelected('core-'+kind);
   };
@@ -159,7 +160,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   };
   const coreTransform=(kind:'title'|'subtitle'|'body'|'icon')=>`translate(${Number((slide as any)[kind+'X']??0)}%,${Number((slide as any)[kind+'Y']??0)}%) scale(${Number((slide as any)[kind+'Scale']??1)})`;
   const startZoneDrag=(event:PointerEvent<HTMLDivElement>,kind:'copy'|'image')=>{
-    if(!moveMode)return;const node=event.currentTarget,rect=node.getBoundingClientRect();event.preventDefault();event.stopPropagation();node.setPointerCapture(event.pointerId);
+    const node=event.currentTarget,rect=node.getBoundingClientRect();event.preventDefault();event.stopPropagation();node.setPointerCapture(event.pointerId);
     const x=kind==='copy'?(slide.copyZoneX??0):(slide.imageZoneX??0),y=kind==='copy'?(slide.copyZoneY??0):(slide.imageZoneY??0);
     zoneDrag.current={kind,node,startX:event.clientX,startY:event.clientY,x,y,dx:0,dy:0,rect};
   };
@@ -231,6 +232,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   };
   return <div className="v2-presentation-editor">
     <input ref={slideImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{onSlideImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/>
+    <input ref={elementImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0],id=imageTargetId.current;if(file&&id){const reader=new FileReader();reader.onload=()=>onElementChange(id,{content:String(reader.result||'')});reader.readAsDataURL(file);}e.currentTarget.value='';}}/>
     <div className="v2-ppt-toolbar">
       <div className="v2-ppt-toolbar-group">
         <button type="button" title="Ajouter une zone de texte" aria-label="Ajouter du texte" onClick={()=>{onElementAdd('text');setSelected(null)}}><Type size={17}/></button>
@@ -243,7 +245,6 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       </div>
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Déplacer les objets et les zones" aria-label="Déplacer les objets et les zones" className={moveMode?'active':''} aria-pressed={moveMode} onClick={()=>setMoveMode(v=>!v)}><Move size={17}/></button>
         <button type="button" title="Annuler" aria-label="Annuler" disabled={!canUndo} onClick={undo}><Undo2 size={17}/></button>
         <button type="button" title="Rétablir" aria-label="Rétablir" disabled={!canRedo} onClick={redo}><Redo2 size={17}/></button>
       </div>
