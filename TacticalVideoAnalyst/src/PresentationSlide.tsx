@@ -49,7 +49,8 @@ export type PresentationSlide = {
 const icons:Record<string,any>={activity:Activity,flag:Flag,idea:Lightbulb,shield:Shield,star:Star,target:Target,trophy:Trophy,team:Users,energy:Zap,clock:Clock,coordination:Handshake,statistics:ChartNoAxesCombined,intensity:Gauge,timer:Timer,trajectory:Route,goal:Goal,precision:Crosshair,movement:Footprints};
 
 export const createClassicSlide=(template:NonNullable<PresentationSlide['template']>='bullets',theme:'dark'|'light'='dark'):PresentationSlide=>{
-  const presets:Record<NonNullable<PresentationSlide['template']>,{title:string;subtitle:string;body:string;icon:string;layout:PresentationSlide['layout'];elements?:Array<{content:string;x:number;y:number;width:number;fontSize?:number;bold?:boolean}>}> = {\n    blank:{title:'',subtitle:'',body:'',icon:'',layout:'center'},
+  const presets:Record<NonNullable<PresentationSlide['template']>,{title:string;subtitle:string;body:string;icon:string;layout:PresentationSlide['layout'];elements?:Array<{content:string;x:number;y:number;width:number;fontSize?:number;bold?:boolean}>}> = {
+    blank:{title:'',subtitle:'',body:'',icon:'',layout:'center'},
     cover:{title:'Titre de la présentation',subtitle:'ANALYSE DU MATCH',body:'Une phrase pour présenter le sujet et le contexte.',icon:'target',layout:'cover'},
     section:{title:'Titre de la partie',subtitle:'PARTIE 01 · CONTEXTE',body:'Présente ici le thème de cette nouvelle partie.',icon:'flag',layout:'center'},
     bullets:{title:'Points clés à retenir',subtitle:'SYNTHÈSE',body:'• Premier point à présenter\n• Deuxième point à présenter\n• Troisième point à présenter',icon:'activity',layout:'split'},
