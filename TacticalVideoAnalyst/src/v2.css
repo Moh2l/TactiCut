@@ -4370,3 +4370,39 @@
 }
 .v2-ppt-canvas [contenteditable="true"]{cursor:text!important;touch-action:auto!important}
 .v2-ppt-canvas .v2-ppt-selection-handle{cursor:inherit!important}
+
+
+/* Curseurs explicites selon l'action en cours dans l'éditeur PowerPoint. */
+.v2-presentation-editor[data-interaction="moving"] .v2-ppt-canvas,
+.v2-presentation-editor[data-interaction="moving"] .v2-ppt-canvas *{
+  cursor:grabbing!important;
+}
+.v2-presentation-editor[data-interaction="resizing"] .v2-ppt-selection-handle,
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="n"],
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="s"]{
+  cursor:ns-resize!important;
+}
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="e"],
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="w"]{
+  cursor:ew-resize!important;
+}
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="ne"],
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="sw"]{
+  cursor:nesw-resize!important;
+}
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="nw"],
+.v2-ppt-canvas .v2-ppt-selection-handle[data-resize-dir="se"]{
+  cursor:nwse-resize!important;
+}
+.v2-presentation-editor[data-interaction="editing"] [contenteditable="true"]{
+  cursor:text!important;
+}
+.v2-ppt-canvas .v2-slide-free-element,
+.v2-ppt-canvas .v2-ppt-selectable,
+.v2-ppt-canvas .v2-slide-image-wrap{
+  cursor:grab!important;
+}
+.v2-ppt-canvas .v2-slide-free-element [contenteditable="true"],
+.v2-ppt-canvas [contenteditable="true"]{
+  cursor:text!important;
+}
