@@ -4241,3 +4241,10 @@
 .v2-ppt-canvas .v2-slide-free-element.selected{outline:2px solid #35b8ed!important;outline-offset:4px!important}
 .v2-ppt-canvas .v2-slide-free-frame.selected{border-color:#35b8ed!important;box-shadow:0 0 0 3px rgba(53,184,237,.12)}
 .v2-ppt-canvas .v2-slide-free-image img{width:100%;height:auto;max-height:100%;object-fit:contain;display:block}
+
+/* Sélecteur de police dans la barre d’édition des diapositives */
+.v2-ppt-toolbar .v2-ppt-font-picker{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:0 7px;color:#a9bfd2}
+.v2-ppt-toolbar .v2-ppt-font-picker select{width:128px;max-width:128px;height:30px;padding:0 7px;border:1px solid rgba(151,177,200,.28);border-radius:6px;background:#102338;color:#e5edf6;font:inherit;font-size:12px;outline:none}
+.v2-ppt-toolbar .v2-ppt-font-picker select:focus{border-color:#168fc5;box-shadow:0 0 0 2px rgba(22,143,197,.16)}
+.v2-ppt-toolbar .v2-ppt-font-picker select:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:760px){.v2-ppt-toolbar .v2-ppt-font-picker select{width:108px;max-width:108px}}
