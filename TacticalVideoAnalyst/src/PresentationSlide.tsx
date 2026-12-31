@@ -136,7 +136,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const selectedElements=(slide.elements||[]).filter(e=>selectedIds.includes(e.id));
   const selectedShape=selectedElement?.kind==='shape'?selectedElement:null;
   const shapeChoices:[NonNullable<SlideElement['shapeType']>,string,any][]=[['line','Trait',Minus],['arrow','Flèche',ArrowRight],['circle','Cercle',Circle],['rectangle','Rectangle',Square],['triangle','Triangle',Triangle],['pentagon','Pentagone',Pentagon],['hexagon','Hexagone',Hexagon]];
-  const reorderSelected=(mode:'front'|'forward'|'backward'|'back')=>{if(!selectedElement)return;const elements=[...(slide.elements||[])];const max=Math.max(5,...elements.map(e=>e.zIndex??5));const min=Math.min(5,...elements.map(e=>e.zIndex??5));const z=selectedElement.zIndex??5;const next=mode==='front'?max+1:mode==='back'?min-1:mode==='forward'?z+1:z-1;onSlideChange({elements:elements.map(e=>e.id===selectedElement.id?{...e,zIndex:next}:e)});};
+  const reorderSelected=(mode:'front'|'forward'|'backward'|'back')=>{if(!selectedElement)return;const elements=[...(slide.elements||[])];const targets=selectedElement.groupId?elements.filter(e=>e.groupId===selectedElement.groupId):elements.filter(e=>selectedIds.includes(e.id));const max=Math.max(5,...elements.map(e=>e.zIndex??5));const min=Math.min(5,...elements.map(e=>e.zIndex??5));const z=Math.max(...targets.map(e=>e.zIndex??5));const next=mode==='front'?max+1:mode==='back'?Math.max(1,min-1):mode==='forward'?z+1:Math.max(1,z-1);onSlideChange({elements:elements.map(e=>targets.some(t=>t.id===e.id)?{...e,zIndex:next}:e)});};
   const groupSelected=()=>{if(selectedElements.length<2)return;const groupId='group-'+Math.random().toString(36).slice(2,10);onSlideChange({elements:(slide.elements||[]).map(e=>selectedIds.includes(e.id)?{...e,groupId}:e)});};
   const ungroupSelected=()=>{const ids=new Set(selectedElements.map(e=>e.groupId).filter(Boolean));if(!ids.size)return;onSlideChange({elements:(slide.elements||[]).map(e=>e.groupId&&ids.has(e.groupId)?({...e,groupId:undefined}):e)});};
   const selectedCore=selected==='core-title'?'title':selected==='core-subtitle'?'subtitle':selected==='core-body'?'body':selected==='core-icon'?'icon':selected==='core-image'?'image':null;
@@ -230,7 +230,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const height=Math.max(3,Math.min(100,d.height+dy));
     const x=dir.includes('w')?d.x!+d.width-width:d.x!,y=dir.includes('n')?d.y!+d.height-height:d.y!;
     const sx=width/Math.max(0.01,d.width),sy=height/Math.max(0.01,d.height);
-    (d.members||[]).forEach(member=>{const el=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(!el)return;el.style.left=`${x+(member.x-d.x!)*sx}%`;el.style.top=`${y+(member.y-d.y!)*sy}%`;el.style.width=`${member.width*sx}%`;if(member.height!==undefined)el.style.height=`${member.height*sy}%`;});
+    (d.members||[]).forEach(member=>{const el=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(!el)return;el.style.left=`${x+(member.x-d.x!)*sx}%`;el.style.top=`${y+(member.y-d.y!)*sy}%`;el.style.width=`${member.width*sx}%`;if(member.height!==undefined)el.style.height=`${member.height*sy}%`;if(member.kind==='text')el.style.fontSize=`${member.fontSize*Math.min(sx,sy)}px`;});
   };
   const stopResize=()=>{
     const d=resize.current;if(!d)return;resize.current=null;setInteractionMode('idle');
@@ -253,7 +253,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const x=dir.includes('w')?Math.max(0,d.x!+d.width-width):d.x!;
     const y=dir.includes('n')?Math.max(0,d.y!+d.height-height):d.y!;
     const sx=width/Math.max(0.01,d.width),sy=height/Math.max(0.01,d.height);
-    if(d.dx||d.dy)onSlideChange({elements:(slide.elements||[]).map(e=>(d.members||[]).some(m=>m.id===e.id)?{...e,x:x+(e.x-d.x!)*sx,y:y+(e.y-d.y!)*sy,width:e.width*sx,height:e.height!==undefined?e.height*sy:e.height}:e)});
+    if(d.dx||d.dy)onSlideChange({elements:(slide.elements||[]).map(e=>(d.members||[]).some(m=>m.id===e.id)?{...e,x:x+(e.x-d.x!)*sx,y:y+(e.y-d.y!)*sy,width:e.width*sx,height:e.height!==undefined?e.height*sy:e.height,fontSize:e.kind==='text'?e.fontSize*Math.min(sx,sy):e.fontSize}:e)});
   };
   return <div className="v2-presentation-editor" data-interaction={interactionMode}>
     <input ref={slideImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{onSlideImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/>
