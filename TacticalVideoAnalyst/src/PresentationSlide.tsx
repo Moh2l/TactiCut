@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, Bold, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Handshake, ImagePlus, Italic, Lightbulb, Palette, Redo2, Route, Shield, Star, Square, Target, Timer, Trash2, Trophy, Type, Underline, Undo2, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowRight, ArrowUp, Bold, BringToFront, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Group, Handshake, Hexagon, ImagePlus, Italic, Layers, Lightbulb, Minus, Palette, Pentagon, Redo2, Route, SendToBack, Shield, Shapes, Star, Square, Target, Timer, Trash2, Trophy, Triangle, Type, Underline, Undo2, Ungroup, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
-  kind:'text'|'image'|'icon'|'frame';
+  kind:'text'|'image'|'icon'|'frame'|'shape';
   content:string;
   x:number;
   y:number;
@@ -15,6 +15,10 @@ export type SlideElement = {
   italic?:boolean;
   underline?:boolean;
   fontFamily?:string;
+  zIndex?:number;
+  groupId?:string;
+  shapeType?:'line'|'arrow'|'circle'|'rectangle'|'triangle'|'pentagon'|'hexagon';
+  opacity?:number;
 };
 
 export type PresentationSlide = {
@@ -97,8 +101,16 @@ type EditorProps={
   onSlideImageImport:(file?:File)=>void;
 };
 
+
+function ShapeGraphic({shape,color,opacity}:{shape:NonNullable<SlideElement['shapeType']>;color:string;opacity:number}){
+ const common={fill:shape==='line'||shape==='arrow'?'none':color,stroke:color,strokeWidth:shape==='line'||shape==='arrow'?5:3,strokeLinejoin:'round' as const,strokeLinecap:'round' as const,opacity};
+ return <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">{shape==='line'?<line x1="8" y1="50" x2="92" y2="50" {...common}/>:shape==='arrow'?<><line x1="8" y1="50" x2="78" y2="50" {...common}/><path d="M62 25 L90 50 L62 75" fill="none" {...common}/></>:shape==='circle'?<circle cx="50" cy="50" r="43" {...common}/>:shape==='rectangle'?<rect x="5" y="18" width="90" height="64" rx="2" {...common}/>:shape==='triangle'?<polygon points="50,7 95,90 5,90" {...common}/>:shape==='pentagon'?<polygon points="50,5 97,39 79,94 21,94 3,39" {...common}/>:<polygon points="25,5 75,5 98,50 75,95 25,95 2,50" {...common}/>}</svg>;
+}
+
 export function PresentationEditor({slide,onSlideChange,onElementChange,onElementRemove,onElementAdd,onImageImport,onSlideImageImport}:EditorProps){
   const [selected,setSelected]=useState<string|null>(null);
+  const [selectedIds,setSelectedIds]=useState<string[]>([]);
+  const [showShapePicker,setShowShapePicker]=useState(false);
   const [editing,setEditing]=useState(false);
   const [interactionMode,setInteractionMode]=useState<'idle'|'moving'|'resizing'|'editing'>('idle');
   const [canUndo,setCanUndo]=useState(false);
@@ -114,13 +126,19 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if(!(event.metaKey||event.ctrlKey)||event.altKey)return;const target=event.target as HTMLElement|null;if(target?.closest('input,textarea,select,[contenteditable="true"]'))return;if(event.key.toLowerCase()==='z'){event.preventDefault();if(event.shiftKey)redo();else undo();}else if(event.key.toLowerCase()==='y'){event.preventDefault();redo();}else if(event.key==='Delete'||event.key==='Backspace'){if(selectedElement||selectedCore){event.preventDefault();removeSelected();}}};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown);});
   const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);setCanUndo(historyPast.current.length>0);setCanRedo(true);onSlideChange(previous);};
   const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);setCanUndo(true);setCanRedo(historyFuture.current.length>0);onSlideChange(next);};
-  const drag=useRef<{id:string;node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect}|null>(null);
-  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number;direction?:string;x?:number;y?:number}|null>(null);
+  const drag=useRef<{id:string;node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect;members?:SlideElement[]}|null>(null);
+  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number;direction?:string;x?:number;y?:number;members?:SlideElement[]}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const slideImageInput=useRef<HTMLInputElement>(null);
   const elementImageInput=useRef<HTMLInputElement>(null);
   const imageTargetId=useRef<string|null>(null);
   const selectedElement=(slide.elements||[]).find(e=>e.id===selected);
+  const selectedElements=(slide.elements||[]).filter(e=>selectedIds.includes(e.id));
+  const selectedShape=selectedElement?.kind==='shape'?selectedElement:null;
+  const shapeChoices:[NonNullable<SlideElement['shapeType']>,string,any][]=[['line','Trait',Minus],['arrow','Flèche',ArrowRight],['circle','Cercle',Circle],['rectangle','Rectangle',Square],['triangle','Triangle',Triangle],['pentagon','Pentagone',Pentagon],['hexagon','Hexagone',Hexagon]];
+  const reorderSelected=(mode:'front'|'forward'|'backward'|'back')=>{if(!selectedElement)return;const elements=[...(slide.elements||[])];const max=Math.max(0,...elements.map(e=>e.zIndex??0));const min=Math.min(0,...elements.map(e=>e.zIndex??0));const z=selectedElement.zIndex??0;const next=mode==='front'?max+1:mode==='back'?min-1:mode==='forward'?z+1:z-1;onSlideChange({elements:elements.map(e=>e.id===selectedElement.id?{...e,zIndex:next}:e)});};
+  const groupSelected=()=>{if(selectedElements.length<2)return;const groupId='group-'+Math.random().toString(36).slice(2,10);onSlideChange({elements:(slide.elements||[]).map(e=>selectedIds.includes(e.id)?{...e,groupId}:e)});};
+  const ungroupSelected=()=>{const ids=new Set(selectedElements.map(e=>e.groupId).filter(Boolean));if(!ids.size)return;onSlideChange({elements:(slide.elements||[]).map(e=>e.groupId&&ids.has(e.groupId)?({...e,groupId:undefined}):e)});};
   const selectedCore=selected==='core-title'?'title':selected==='core-subtitle'?'subtitle':selected==='core-body'?'body':selected==='core-icon'?'icon':selected==='core-image'?'image':null;
   const fontChoices=[{value:'Arial, sans-serif',label:'Arial'},{value:'Helvetica, Arial, sans-serif',label:'Helvetica'},{value:'Georgia, serif',label:'Georgia'},{value:'"Times New Roman", serif',label:'Times New Roman'},{value:'Verdana, sans-serif',label:'Verdana'},{value:'"Trebuchet MS", sans-serif',label:'Trebuchet MS'},{value:'"Courier New", monospace',label:'Courier New'},{value:'Impact, sans-serif',label:'Impact'}];
   const selectedTextFont=selectedElement?.kind==='text'?selectedElement.fontFamily||'Arial, sans-serif':selectedCore==='title'?slide.titleFontFamily||'Arial, sans-serif':selectedCore==='subtitle'?slide.subtitleFontFamily||'Arial, sans-serif':selectedCore==='body'?slide.bodyFontFamily||'Arial, sans-serif':'Arial, sans-serif';
@@ -128,23 +146,25 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const changeSelectedFont=(fontFamily:string)=>{if(selectedElement?.kind==='text')onElementChange(selectedElement.id,{fontFamily});else if(selectedCore==='title')onSlideChange({titleFontFamily:fontFamily});else if(selectedCore==='subtitle')onSlideChange({subtitleFontFamily:fontFamily});else if(selectedCore==='body')onSlideChange({bodyFontFamily:fontFamily});};
   const SlideIcon=icons[slide.icon]||Target;
   const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
-  const removeSelected=()=>{if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null)};
+  const removeSelected=()=>{if(selectedIds.length>1){onSlideChange({elements:(slide.elements||[]).filter(e=>!selectedIds.includes(e.id))});}else if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='icon')onSlideChange({icon:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null);setSelectedIds([])};
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
     if(editing&&(event.target as HTMLElement).closest('[contenteditable="true"]'))return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
-    event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);setSelected(element.id);setInteractionMode('moving');
-    drag.current={id:element.id,node:event.currentTarget,startX:event.clientX,startY:event.clientY,x:element.x,y:element.y,dx:0,dy:0,rect};
+    event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
+    const members=element.groupId?(slide.elements||[]).filter(e=>e.groupId===element.groupId):[element];
+    setSelected(element.id);setSelectedIds(members.map(e=>e.id));setInteractionMode('moving');
+    drag.current={id:element.id,node:event.currentTarget,startX:event.clientX,startY:event.clientY,x:element.x,y:element.y,dx:0,dy:0,rect,members};
   };
   const moveDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
     const d=drag.current;if(!d||d.id!==(event.currentTarget as HTMLElement).dataset.elementId)return;
     d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
-    d.node.style.transform=`translate3d(${d.dx}px,${d.dy}px,0)`;
+    (d.members||[]).forEach(member=>{const node=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(node)node.style.transform=`translate3d(${d.dx}px,${d.dy}px,0)`;});
   };
   const stopDrag=()=>{
     const d=drag.current;if(!d)return;
     const x=Math.max(0,Math.min(96,d.x+d.dx/d.rect.width*100)),y=Math.max(0,Math.min(94,d.y+d.dy/d.rect.height*100));
-    d.node.style.transform='';drag.current=null;setInteractionMode('idle');
-    if(d.dx||d.dy)onElementChange(d.id,{x,y});
+    (d.members||[]).forEach(member=>{const node=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(node)node.style.transform='';});drag.current=null;setInteractionMode('idle');
+    if(d.dx||d.dy){const dx=d.dx/d.rect.width*100,dy=d.dy/d.rect.height*100;onSlideChange({elements:(slide.elements||[]).map(e=>(d.members||[]).some(m=>m.id===e.id)?{...e,x:Math.max(0,Math.min(96,e.x+dx)),y:Math.max(0,Math.min(94,e.y+dy))}:e)});}
   };
   const startCoreDrag=(event:PointerEvent<HTMLDivElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
     if(editing)return;event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
@@ -178,7 +198,9 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const startResize=(event:PointerEvent<HTMLSpanElement>,element:SlideElement)=>{
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const node=event.currentTarget.parentElement;if(!node)return;const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
-    resize.current={id:element.id,node,startX:event.clientX,startY:event.clientY,width:element.width,height:element.height??node.getBoundingClientRect().height/rect.height*100,x:element.x,y:element.y,dx:0,dy:0,rect,direction:event.currentTarget.dataset.resizeDir||'se'};setSelected(element.id);setInteractionMode('resizing');
+    const members=element.groupId?(slide.elements||[]).filter(e=>e.groupId===element.groupId):[element];
+    const left=Math.min(...members.map(e=>e.x)),top=Math.min(...members.map(e=>e.y)),right=Math.max(...members.map(e=>e.x+e.width)),bottom=Math.max(...members.map(e=>e.y+(e.height??(node.getBoundingClientRect().height/rect.height*100))));
+    resize.current={id:element.id,node,startX:event.clientX,startY:event.clientY,width:right-left,height:bottom-top,x:left,y:top,dx:0,dy:0,rect,direction:event.currentTarget.dataset.resizeDir||'se',members};setSelected(element.id);setSelectedIds(members.map(e=>e.id));setInteractionMode('resizing');
   };
   const startCoreResize=(event:PointerEvent<HTMLSpanElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
@@ -204,10 +226,9 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const dx=horizontal/d.rect.width*100,dy=vertical/d.rect.height*100;
     const width=Math.max(3,Math.min(100,d.width+dx));
     const height=Math.max(3,Math.min(100,d.height+dy));
-    d.node.style.width=`${width}%`;
-    d.node.style.height=`${height}%`;
-    if(dir.includes('w'))d.node.style.left=`${Math.max(0,d.x!+d.width-width)}%`;
-    if(dir.includes('n'))d.node.style.top=`${Math.max(0,d.y!+d.height-height)}%`;
+    const x=dir.includes('w')?d.x!+d.width-width:d.x!,y=dir.includes('n')?d.y!+d.height-height:d.y!;
+    const sx=width/Math.max(0.01,d.width),sy=height/Math.max(0.01,d.height);
+    (d.members||[]).forEach(member=>{const el=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(!el)return;el.style.left=`${x+(member.x-d.x!)*sx}%`;el.style.top=`${y+(member.y-d.y!)*sy}%`;el.style.width=`${member.width*sx}%`;if(member.height!==undefined)el.style.height=`${member.height*sy}%`;});
   };
   const stopResize=()=>{
     const d=resize.current;if(!d)return;resize.current=null;setInteractionMode('idle');
@@ -229,8 +250,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const width=Math.max(3,Math.min(100,d.width+dx)),height=Math.max(3,Math.min(100,d.height+dy));
     const x=dir.includes('w')?Math.max(0,d.x!+d.width-width):d.x!;
     const y=dir.includes('n')?Math.max(0,d.y!+d.height-height):d.y!;
-    d.node.style.left=`${x}%`;d.node.style.top=`${y}%`;d.node.style.width=`${width}%`;d.node.style.height=`${height}%`;
-    if(d.dx||d.dy)onElementChange(d.id,{x,y,width,height});
+    const sx=width/Math.max(0.01,d.width),sy=height/Math.max(0.01,d.height);
+    if(d.dx||d.dy)onSlideChange({elements:(slide.elements||[]).map(e=>(d.members||[]).some(m=>m.id===e.id)?{...e,x:x+(e.x-d.x!)*sx,y:y+(e.y-d.y!)*sy,width:e.width*sx,height:e.height!==undefined?e.height*sy:e.height}:e)});
   };
   return <div className="v2-presentation-editor" data-interaction={interactionMode}>
     <input ref={slideImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{onSlideImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/>
@@ -242,6 +263,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <div className="v2-ppt-icon-picker-wrap">
           <button type="button" title="Ajouter une icône" aria-label="Ajouter une icône" aria-expanded={showIconPicker} onClick={()=>setShowIconPicker(v=>!v)}><Target size={17}/></button>
         <button type="button" title="Ajouter un cadre" aria-label="Ajouter un cadre" onClick={()=>{onElementAdd('frame');setSelected(null)}}><Square size={17}/></button>
+        <div className="v2-ppt-icon-picker-wrap"><button type="button" title="Ajouter une forme" aria-label="Ajouter une forme" aria-expanded={showShapePicker} onClick={()=>setShowShapePicker(v=>!v)}><Shapes size={17}/></button>{showShapePicker&&<div className="v2-ppt-icon-picker v2-ppt-shape-picker">{shapeChoices.map(([shape,label,IconComponent])=><button type="button" key={shape} title={label} aria-label={'Ajouter '+label} onClick={()=>{onElementAdd('shape',shape);setShowShapePicker(false)}}><IconComponent size={19}/></button>)}</div>}</div>
           {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{if(selected==='core-icon')onSlideChange({icon:name});else if(selectedElement?.kind==='icon')onElementChange(selectedElement.id,{content:name});else onElementAdd('icon',name);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
         </div>
       </div>
@@ -257,12 +279,18 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         <button type="button" title="Italique" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{italic:!selectedElement.italic})}><Italic size={17}/></button>
         <button type="button" title="Souligné" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{underline:!selectedElement.underline})}><Underline size={17}/></button>
         <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement||selectedElement.kind!=='text'} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
-        <label title="Couleur du texte"><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
-        <label title="Largeur de l’objet">Largeur %<input aria-label="Largeur de l’objet" type="number" min="5" max="100" value={selectedElement?.width||30} disabled={!selectedElement} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{width:Math.max(5,Math.min(100,Number(e.target.value)||5))})}/></label>
+        <label title={selectedShape?'Couleur de la forme':'Couleur du texte'}><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
+        {selectedShape&&<label title="Opacité de la forme">Opacité<input aria-label="Opacité de la forme" type="range" min="0" max="100" value={Math.round((selectedShape.opacity??1)*100)} onChange={e=>onElementChange(selectedShape.id,{opacity:Number(e.target.value)/100})}/></label>}
         <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
       </div>
       <div className="v2-ppt-toolbar-divider"/>
       <div className="v2-ppt-toolbar-group">
+        <button type="button" title="Premier plan" disabled={!selectedElement} onClick={()=>reorderSelected('front')}><BringToFront size={17}/></button>
+        <button type="button" title="Avancer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('forward')}><ArrowUp size={17}/></button>
+        <button type="button" title="Reculer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('backward')}><ArrowDown size={17}/></button>
+        <button type="button" title="Arrière-plan" disabled={!selectedElement} onClick={()=>reorderSelected('back')}><SendToBack size={17}/></button>
+        <button type="button" title="Grouper les éléments sélectionnés (Maj + clic pour sélectionner)" disabled={selectedElements.length<2} onClick={groupSelected}><Group size={17}/></button>
+        <button type="button" title="Dégrouper les éléments" disabled={!selectedElement?.groupId} onClick={ungroupSelected}><Ungroup size={17}/></button>
         <button type="button" title="Aligner à gauche" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:5})}><AlignLeft size={17}/></button>
         <button type="button" title="Centrer" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:35})}><AlignCenter size={17}/></button>
         <button type="button" title="Aligner à droite" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:68})}><AlignRight size={17}/></button>
@@ -283,8 +311,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
             </div>
             {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap v2-ppt-slide-image-dropzone" style={{transform:`translate(${slide.imageZoneX??0}%,${slide.imageZoneY??0}%)`}} onPointerDown={e=>startZoneDrag(e,'image')} onPointerMove={moveZoneDrag} onPointerUp={stopZoneDrag} onPointerCancel={stopZoneDrag} title="Cliquer pour sélectionner · Double-cliquer pour importer ou remplacer l’image" onClick={e=>{e.stopPropagation();setSelected('core-image')}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();slideImageInput.current?.click()}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slideImageInput.current?.click()}}}>{slide.image?<><img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/><span className="v2-ppt-image-replace-hint">Double-cliquer pour remplacer l’image</span></>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Double-cliquer pour importer une image</small></div>}</div>}
           </div>
-          {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} data-element-id={element.id} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',height:element.height!==undefined?element.height+'%':undefined,fontSize:element.fontSize+'px',color:element.color,fontFamily:element.fontFamily||undefined,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none'}} onClick={e=>{e.stopPropagation();setSelected(element.id)}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();drag.current=null;if(element.kind==='icon'){setEditing(false);setInteractionMode('editing');setSelected(element.id);setShowIconPicker(true)}else if(element.kind==='image'){imageTargetId.current=element.id;elementImageInput.current?.click()}else if(element.kind==='text'){setSelected(element.id);setEditing(true);setInteractionMode('editing');const editable=e.currentTarget.querySelector('[contenteditable]') as HTMLElement|null;if(editable){editable.contentEditable='true';editable.focus()}}}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
-            {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.kind==='frame'?<span aria-hidden="true"/>:<div contentEditable={editing&&selected===element.id&&element.kind==='text'} suppressContentEditableWarning onDoubleClick={e=>{e.preventDefault();e.stopPropagation();drag.current=null;setSelected(element.id);setEditing(true);e.currentTarget.contentEditable='true';e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false);setInteractionMode('idle')}}>{element.content}</div>}
+          {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind+(selected===element.id?' selected':'')} data-element-id={element.id} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',height:element.height!==undefined?element.height+'%':undefined,fontSize:element.fontSize+'px',color:element.color,fontFamily:element.fontFamily||undefined,fontWeight:element.bold?'700':'400',fontStyle:element.italic?'italic':'normal',textDecoration:element.underline?'underline':'none',zIndex:element.zIndex??5,opacity:element.kind==='shape'?(element.opacity??1):1}} onClick={e=>{e.stopPropagation();if(e.shiftKey){setSelectedIds(prev=>prev.includes(element.id)?prev.filter(id=>id!==element.id):[...prev,element.id]);setSelected(element.id)}else{setSelected(element.id);setSelectedIds(element.groupId?(slide.elements||[]).filter(item=>item.groupId===element.groupId).map(item=>item.id):[element.id])}}} onDoubleClick={e=>{e.preventDefault();e.stopPropagation();drag.current=null;if(element.kind==='icon'){setEditing(false);setInteractionMode('editing');setSelected(element.id);setShowIconPicker(true)}else if(element.kind==='image'){imageTargetId.current=element.id;elementImageInput.current?.click()}else if(element.kind==='text'){setSelected(element.id);setEditing(true);setInteractionMode('editing');const editable=e.currentTarget.querySelector('[contenteditable]') as HTMLElement|null;if(editable){editable.contentEditable='true';editable.focus()}}}} onPointerDown={e=>startDrag(e,element)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
+            {element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.kind==='shape'?<ShapeGraphic shape={element.shapeType||element.content as NonNullable<SlideElement['shapeType']>} color={element.color} opacity={element.opacity??1}/>:element.kind==='frame'?<span aria-hidden="true"/>:<div contentEditable={editing&&selected===element.id&&element.kind==='text'} suppressContentEditableWarning onDoubleClick={e=>{e.preventDefault();e.stopPropagation();drag.current=null;setSelected(element.id);setEditing(true);e.currentTarget.contentEditable='true';e.currentTarget.focus()}} onBlur={e=>{onElementChange(element.id,{content:e.currentTarget.innerText});setEditing(false);setInteractionMode('idle')}}>{element.content}</div>}
             {selected===element.id&&(['n','s','e','w','ne','nw','se','sw'].map(dir=><span key={dir} className={`v2-ppt-selection-handle v2-ppt-handle-${dir}`} data-resize-dir={dir} role="presentation" title="Redimensionner" onPointerDown={e=>startResize(e,element)} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}/>))}
           </div>)}
         </div>
