@@ -42,14 +42,14 @@ export type PresentationSlide = {
   textColor:string;
   icon:string;
   layout:'center'|'split'|'cover';
-  template?:'cover'|'section'|'bullets'|'stats'|'conclusion'|'split-analysis'|'image-left'|'image-right'|'comparison'|'three-panels'|'quote'|'tactical-board';
+  template?:'blank'|'cover'|'section'|'bullets'|'stats'|'conclusion'|'split-analysis'|'image-left'|'image-right'|'comparison'|'three-panels'|'quote'|'tactical-board';
   elements?:SlideElement[];
 };
 
 const icons:Record<string,any>={activity:Activity,flag:Flag,idea:Lightbulb,shield:Shield,star:Star,target:Target,trophy:Trophy,team:Users,energy:Zap,clock:Clock,coordination:Handshake,statistics:ChartNoAxesCombined,intensity:Gauge,timer:Timer,trajectory:Route,goal:Goal,precision:Crosshair,movement:Footprints};
 
 export const createClassicSlide=(template:NonNullable<PresentationSlide['template']>='bullets',theme:'dark'|'light'='dark'):PresentationSlide=>{
-  const presets:Record<NonNullable<PresentationSlide['template']>,{title:string;subtitle:string;body:string;icon:string;layout:PresentationSlide['layout'];elements?:Array<{content:string;x:number;y:number;width:number;fontSize?:number;bold?:boolean}>}> = {
+  const presets:Record<NonNullable<PresentationSlide['template']>,{title:string;subtitle:string;body:string;icon:string;layout:PresentationSlide['layout'];elements?:Array<{content:string;x:number;y:number;width:number;fontSize?:number;bold?:boolean}>}> = {\n    blank:{title:'',subtitle:'',body:'',icon:'',layout:'center'},
     cover:{title:'Titre de la présentation',subtitle:'ANALYSE DU MATCH',body:'Une phrase pour présenter le sujet et le contexte.',icon:'target',layout:'cover'},
     section:{title:'Titre de la partie',subtitle:'PARTIE 01 · CONTEXTE',body:'Présente ici le thème de cette nouvelle partie.',icon:'flag',layout:'center'},
     bullets:{title:'Points clés à retenir',subtitle:'SYNTHÈSE',body:'• Premier point à présenter\n• Deuxième point à présenter\n• Troisième point à présenter',icon:'activity',layout:'split'},
@@ -77,7 +77,7 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
       <div className="v2-slide-copy">
         {slide.icon&&<div className="v2-slide-icon" style={{color:slide.accent}}><Icon/></div>}
         {slide.subtitle&&<div className="v2-slide-subtitle" style={{color:slide.accent,fontFamily:slide.subtitleFontFamily||undefined}}>{slide.subtitle}</div>}
-        <h1 style={{fontFamily:slide.titleFontFamily||undefined}}>{slide.title||'Titre de la diapositive'}</h1>
+        {slide.title&&<h1 style={{fontFamily:slide.titleFontFamily||undefined}}>{slide.title}</h1>}
         {slide.body&&<p style={{fontFamily:slide.bodyFontFamily||undefined}}>{slide.body}</p>}
       </div>
       {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap">{slide.image?<img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
