@@ -262,46 +262,48 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     <input ref={slideImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{onSlideImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/>
     <input ref={elementImageInput} className="v2-ppt-hidden-image-input" type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0],id=imageTargetId.current;if(file&&id){const reader=new FileReader();reader.onload=()=>onElementChange(id,{content:String(reader.result||'')});reader.readAsDataURL(file);}e.currentTarget.value='';}}/>
     <div className="v2-ppt-toolbar">
-      <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Ajouter une zone de texte" aria-label="Ajouter du texte" onClick={()=>{onElementAdd('text');setSelected(null)}}><Type size={17}/></button>
-        <label title="Insérer une image" aria-label="Insérer une image"><ImagePlus size={17}/><input type="file" accept="image/*" onChange={e=>{onImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
-        <div className="v2-ppt-icon-picker-wrap">
-          <button type="button" title="Ajouter une icône" aria-label="Ajouter une icône" aria-expanded={showIconPicker} onClick={()=>setShowIconPicker(v=>!v)}><Target size={17}/></button>
-        <button type="button" title="Ajouter un cadre" aria-label="Ajouter un cadre" onClick={()=>{onElementAdd('frame');setSelected(null)}}><Square size={17}/></button>
-        <div className="v2-ppt-icon-picker-wrap"><button type="button" title="Ajouter une forme" aria-label="Ajouter une forme" aria-expanded={showShapePicker} onClick={()=>setShowShapePicker(v=>!v)}><Shapes size={17}/></button>{showShapePicker&&<div className="v2-ppt-icon-picker v2-ppt-shape-picker">{shapeChoices.map(([shape,label,IconComponent])=><button type="button" key={shape} title={label} aria-label={'Ajouter '+label} onClick={()=>{onElementAdd('shape',shape);setShowShapePicker(false)}}><IconComponent size={19}/></button>)}</div>}</div>
-          {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{if(selected==='core-icon')onSlideChange({icon:name});else if(selectedElement?.kind==='icon')onElementChange(selectedElement.id,{content:name});else onElementAdd('icon',name);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
+      <div className="v2-ppt-toolbar-row">
+        <div className="v2-ppt-toolbar-group">
+          <button type="button" title="Ajouter une zone de texte" aria-label="Ajouter du texte" onClick={()=>{onElementAdd('text');setSelected(null)}}><Type size={17}/></button>
+          <label title="Insérer une image" aria-label="Insérer une image"><ImagePlus size={17}/><input type="file" accept="image/*" onChange={e=>{onImageImport(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
+          <div className="v2-ppt-icon-picker-wrap">
+            <button type="button" title="Ajouter une icône" aria-label="Ajouter une icône" aria-expanded={showIconPicker} onClick={()=>setShowIconPicker(v=>!v)}><Target size={17}/></button>
+            <button type="button" title="Ajouter un cadre" aria-label="Ajouter un cadre" onClick={()=>{onElementAdd('frame');setSelected(null)}}><Square size={17}/></button>
+            <div className="v2-ppt-icon-picker-wrap"><button type="button" title="Ajouter une forme" aria-label="Ajouter une forme" aria-expanded={showShapePicker} onClick={()=>setShowShapePicker(v=>!v)}><Shapes size={17}/></button>{showShapePicker&&<div className="v2-ppt-icon-picker v2-ppt-shape-picker">{shapeChoices.map(([shape,label,IconComponent])=><button type="button" key={shape} title={label} aria-label={'Ajouter '+label} onClick={()=>{onElementAdd('shape',shape);setShowShapePicker(false)}}><IconComponent size={19}/></button>)}</div>}</div>
+            {showIconPicker&&<div className="v2-ppt-icon-picker">{Object.entries(icons).map(([name,IconComponent])=><button type="button" key={name} title={name} aria-label={'Ajouter '+name} onClick={()=>{if(selected==='core-icon')onSlideChange({icon:name});else if(selectedElement?.kind==='icon')onElementChange(selectedElement.id,{content:name});else onElementAdd('icon',name);setShowIconPicker(false)}}><IconComponent size={19}/></button>)}</div>}
+          </div>
+        </div>
+        <div className="v2-ppt-toolbar-divider"/>
+        <div className="v2-ppt-toolbar-group">
+          <label title="Police d’écriture" className="v2-ppt-font-picker"><Type size={16}/><select aria-label="Police d’écriture" title="Choisir la police du texte sélectionné" value={selectedTextFont} disabled={!canChangeFont} onChange={e=>changeSelectedFont(e.target.value)}>{fontChoices.map(font=><option key={font.value} value={font.value}>{font.label}</option>)}</select></label>
+          <button type="button" title="Gras" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{bold:!selectedElement.bold})}><Bold size={17}/></button>
+          <button type="button" title="Italique" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{italic:!selectedElement.italic})}><Italic size={17}/></button>
+          <button type="button" title="Souligné" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{underline:!selectedElement.underline})}><Underline size={17}/></button>
+          <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement||selectedElement.kind!=='text'} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
+          <label title={selectedShape?'Couleur de la forme':'Couleur du texte'}><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
+          <label title="Opacité de l’élément sélectionné">Opacité<input aria-label="Opacité de l’élément sélectionné" type="range" min="0" max="100" value={Math.round(selectedOpacity*100)} disabled={!canChangeOpacity} onChange={e=>changeSelectedOpacity(Number(e.target.value))}/><output>{Math.round(selectedOpacity*100)} %</output></label>
         </div>
       </div>
-      <div className="v2-ppt-toolbar-divider"/>
-      <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Annuler" aria-label="Annuler" disabled={!canUndo} onClick={undo}><Undo2 size={17}/></button>
-        <button type="button" title="Rétablir" aria-label="Rétablir" disabled={!canRedo} onClick={redo}><Redo2 size={17}/></button>
+      <div className="v2-ppt-toolbar-row">
+        <div className="v2-ppt-toolbar-group v2-ppt-background-control">
+          <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
+        </div>
+        <div className="v2-ppt-toolbar-divider"/>
+        <div className="v2-ppt-toolbar-group">
+          <button type="button" title="Premier plan" disabled={!selectedElement} onClick={()=>reorderSelected('front')}><BringToFront size={17}/></button>
+          <button type="button" title="Avancer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('forward')}><ArrowUp size={17}/></button>
+          <button type="button" title="Reculer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('backward')}><ArrowDown size={17}/></button>
+          <button type="button" title="Arrière-plan" disabled={!selectedElement} onClick={()=>reorderSelected('back')}><SendToBack size={17}/></button>
+          <button type="button" title="Grouper les éléments sélectionnés (Maj + clic pour sélectionner)" disabled={selectedElements.length<2} onClick={groupSelected}><Group size={17}/></button>
+          <button type="button" title="Dégrouper les éléments" disabled={!selectedElement?.groupId} onClick={ungroupSelected}><Ungroup size={17}/></button>
+          <button type="button" title="Aligner à gauche" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:5})}><AlignLeft size={17}/></button>
+          <button type="button" title="Centrer" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:35})}><AlignCenter size={17}/></button>
+          <button type="button" title="Aligner à droite" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:68})}><AlignRight size={17}/></button>
+          <button type="button" title="Supprimer l’objet sélectionné" disabled={!selectedElement&&!selectedCore} onClick={removeSelected}><Trash2 size={17}/></button>
+          <button type="button" title="Annuler" aria-label="Annuler" disabled={!canUndo} onClick={undo}><Undo2 size={17}/></button>
+          <button type="button" title="Rétablir" aria-label="Rétablir" disabled={!canRedo} onClick={redo}><Redo2 size={17}/></button>
+        </div>
       </div>
-      <div className="v2-ppt-toolbar-divider"/>
-      <div className="v2-ppt-toolbar-group">
-        <label title="Police d’écriture" className="v2-ppt-font-picker"><Type size={16}/><select aria-label="Police d’écriture" title="Choisir la police du texte sélectionné" value={selectedTextFont} disabled={!canChangeFont} onChange={e=>changeSelectedFont(e.target.value)}>{fontChoices.map(font=><option key={font.value} value={font.value}>{font.label}</option>)}</select></label>
-        <button type="button" title="Gras" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{bold:!selectedElement.bold})}><Bold size={17}/></button>
-        <button type="button" title="Italique" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{italic:!selectedElement.italic})}><Italic size={17}/></button>
-        <button type="button" title="Souligné" disabled={!selectedElement||selectedElement.kind!=='text'} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{underline:!selectedElement.underline})}><Underline size={17}/></button>
-        <label title="Taille du texte">Taille<input aria-label="Taille du texte" type="number" min="8" max="120" value={selectedElement?.fontSize||30} disabled={!selectedElement||selectedElement.kind!=='text'} onChange={e=>selectedElement&&onElementChange(selectedElement.id,{fontSize:Math.max(8,Math.min(120,Number(e.target.value)||8))})}/></label>
-        <label title={selectedShape?'Couleur de la forme':'Couleur du texte'}><Palette size={17}/><input aria-label="Couleur" type="color" value={selectedElement?.color||slide.textColor} onChange={e=>selectedElement?onElementChange(selectedElement.id,{color:e.target.value}):onSlideChange({textColor:e.target.value})}/></label>
-        <label title="Opacité de l’élément sélectionné">Opacité<input aria-label="Opacité de l’élément sélectionné" type="range" min="0" max="100" value={Math.round(selectedOpacity*100)} disabled={!canChangeOpacity} onChange={e=>changeSelectedOpacity(Number(e.target.value))}/><output>{Math.round(selectedOpacity*100)} %</output></label>
-        <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
-      </div>
-      <div className="v2-ppt-toolbar-divider"/>
-      <div className="v2-ppt-toolbar-group">
-        <button type="button" title="Premier plan" disabled={!selectedElement} onClick={()=>reorderSelected('front')}><BringToFront size={17}/></button>
-        <button type="button" title="Avancer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('forward')}><ArrowUp size={17}/></button>
-        <button type="button" title="Reculer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('backward')}><ArrowDown size={17}/></button>
-        <button type="button" title="Arrière-plan" disabled={!selectedElement} onClick={()=>reorderSelected('back')}><SendToBack size={17}/></button>
-        <button type="button" title="Grouper les éléments sélectionnés (Maj + clic pour sélectionner)" disabled={selectedElements.length<2} onClick={groupSelected}><Group size={17}/></button>
-        <button type="button" title="Dégrouper les éléments" disabled={!selectedElement?.groupId} onClick={ungroupSelected}><Ungroup size={17}/></button>
-        <button type="button" title="Aligner à gauche" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:5})}><AlignLeft size={17}/></button>
-        <button type="button" title="Centrer" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:35})}><AlignCenter size={17}/></button>
-        <button type="button" title="Aligner à droite" disabled={!selectedElement} onClick={()=>selectedElement&&onElementChange(selectedElement.id,{x:68})}><AlignRight size={17}/></button>
-        <button type="button" title="Supprimer l’objet sélectionné" disabled={!selectedElement&&!selectedCore} onClick={removeSelected}><Trash2 size={17}/></button>
-      </div>
-      <div className="v2-ppt-toolbar-spacer"/>
     </div>
     <div className="v2-ppt-canvas-wrap">
       <div className="v2-ppt-canvas" ref={canvas} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}}>
