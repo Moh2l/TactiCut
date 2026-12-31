@@ -286,6 +286,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       </div>
       <div className="v2-ppt-toolbar-row">
         <div className="v2-ppt-toolbar-group v2-ppt-background-control">
+          <label title="Couleur du liseré gauche">Liseré<input aria-label="Couleur du liseré gauche" type="color" value={slide.accent||'#008db0'} onChange={e=>onSlideChange({accent:e.target.value})}/></label>
           <label title="Couleur de fond">Fond<input aria-label="Couleur de fond" type="color" value={slide.background} onChange={e=>onSlideChange({background:e.target.value})}/></label>
         </div>
         <div className="v2-ppt-toolbar-divider"/>
