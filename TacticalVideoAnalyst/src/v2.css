@@ -4248,3 +4248,31 @@
 .v2-ppt-toolbar .v2-ppt-font-picker select:focus{border-color:#168fc5;box-shadow:0 0 0 2px rgba(22,143,197,.16)}
 .v2-ppt-toolbar .v2-ppt-font-picker select:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:760px){.v2-ppt-toolbar .v2-ppt-font-picker select{width:108px;max-width:108px}}
+
+/* Déplacement et redimensionnement fluides dans l’éditeur de diapositives. */
+.v2-ppt-canvas .v2-slide-free-element,
+.v2-ppt-canvas .v2-ppt-selectable,
+.v2-ppt-canvas .v2-slide-copy,
+.v2-ppt-canvas .v2-slide-image-wrap{
+  touch-action:none;
+}
+.v2-ppt-canvas .v2-slide-free-element{will-change:transform}
+.v2-ppt-canvas .v2-ppt-selectable,
+.v2-ppt-canvas .v2-slide-copy,
+.v2-ppt-canvas .v2-slide-image-wrap{will-change:transform}
+.v2-ppt-selection-handle{
+  position:absolute!important;
+  right:-8px!important;
+  bottom:-8px!important;
+  z-index:20!important;
+  width:16px!important;
+  height:16px!important;
+  border:2px solid #eaf8ff!important;
+  border-radius:4px!important;
+  background:#168fc5!important;
+  box-shadow:0 1px 5px rgba(0,0,0,.5)!important;
+  cursor:nwse-resize!important;
+  touch-action:none!important;
+  pointer-events:auto!important;
+}
+.v2-ppt-selection-handle:hover{transform:scale(1.12)}
