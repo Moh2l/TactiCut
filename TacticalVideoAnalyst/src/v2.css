@@ -4405,3 +4405,13 @@
 .v2-ppt-canvas [contenteditable="true"]{
   cursor:text!important;
 }
+
+
+/* Formes vectorielles et contrôles de calques/groupes dans l'éditeur de diapositives. */
+.v2-ppt-canvas .v2-slide-free-shape{display:flex;align-items:center;justify-content:center;overflow:visible;min-width:3%;min-height:3%;background:transparent!important}
+.v2-ppt-canvas .v2-slide-free-shape>svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.v2-ppt-canvas .v2-slide-free-element.selected{outline:2px solid #35b8ed!important;outline-offset:3px!important}
+.v2-ppt-shape-picker{grid-template-columns:repeat(4,minmax(34px,1fr));min-width:176px}
+.v2-ppt-toolbar-group label[title="Opacité de la forme"]{display:inline-flex;align-items:center;gap:6px;color:#c5d6e5;font-size:10px}
+.v2-ppt-toolbar-group label[title="Opacité de la forme"] input[type="range"]{width:76px;accent-color:#168fc5}
+.v2-ppt-toolbar-group button:disabled{opacity:.35;cursor:not-allowed}
