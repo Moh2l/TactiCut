@@ -4303,3 +4303,53 @@
 .v2-ppt-canvas .v2-ppt-handle-se{left:100%;top:100%;transform:translate(-50%,-50%);cursor:nwse-resize!important}
 .v2-ppt-canvas .v2-ppt-handle-sw{left:0;top:100%;transform:translate(-50%,-50%);cursor:nesw-resize!important}
 .v2-ppt-canvas .v2-ppt-selection-handle:hover{filter:brightness(1.2)}
+
+
+/* Redimensionnement direct sur tout le contour : zones de saisie invisibles. */
+.v2-ppt-canvas .v2-ppt-selection-handle{
+  position:absolute!important;
+  display:block!important;
+  z-index:40!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  opacity:0!important;
+  outline:0!important;
+  pointer-events:auto!important;
+  touch-action:none!important;
+}
+.v2-ppt-canvas .v2-ppt-handle-n,
+.v2-ppt-canvas .v2-ppt-handle-s{
+  left:0!important;
+  width:100%!important;
+  height:16px!important;
+  transform:none!important;
+  cursor:ns-resize!important;
+}
+.v2-ppt-canvas .v2-ppt-handle-n{top:-8px!important}
+.v2-ppt-canvas .v2-ppt-handle-s{top:auto!important;bottom:-8px!important}
+.v2-ppt-canvas .v2-ppt-handle-e,
+.v2-ppt-canvas .v2-ppt-handle-w{
+  top:0!important;
+  width:16px!important;
+  height:100%!important;
+  transform:none!important;
+  cursor:ew-resize!important;
+}
+.v2-ppt-canvas .v2-ppt-handle-e{left:auto!important;right:-8px!important}
+.v2-ppt-canvas .v2-ppt-handle-w{left:-8px!important}
+.v2-ppt-canvas .v2-ppt-handle-ne,
+.v2-ppt-canvas .v2-ppt-handle-nw,
+.v2-ppt-canvas .v2-ppt-handle-se,
+.v2-ppt-canvas .v2-ppt-handle-sw{
+  width:18px!important;
+  height:18px!important;
+  transform:none!important;
+}
+.v2-ppt-canvas .v2-ppt-handle-ne{left:auto!important;right:-9px!important;top:-9px!important;cursor:nesw-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-nw{left:-9px!important;top:-9px!important;cursor:nwse-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-se{left:auto!important;right:-9px!important;top:auto!important;bottom:-9px!important;cursor:nwse-resize!important}
+.v2-ppt-canvas .v2-ppt-handle-sw{left:-9px!important;top:auto!important;bottom:-9px!important;cursor:nesw-resize!important}
