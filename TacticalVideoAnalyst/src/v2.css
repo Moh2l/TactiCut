@@ -4619,3 +4619,19 @@
 .v2-ppt-canvas .v2-slide-free-shape[data-shape-type="line"]>svg,
 .v2-ppt-canvas .v2-slide-free-shape[data-shape-type="arrow"]>svg{overflow:visible}
 .v2-ppt-canvas .v2-ppt-line-draft{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1000!important;pointer-events:none!important;overflow:visible}
+
+
+/* Workspace keyboard shortcuts in settings */
+.v2-shortcuts-section{border-bottom:0!important}
+.v2-shortcuts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v2-shortcut-workspace{min-width:0;padding:17px;border:1px solid #2b4259;border-radius:12px;background:linear-gradient(150deg,#102338,#0b1928)}
+.v2-shortcut-workspace h3{display:flex;align-items:center;gap:9px;margin:0 0 14px;color:#eaf4fc;font-size:14px}
+.v2-shortcut-workspace h3 svg{color:#70cce9}
+.v2-shortcut-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #22384d;color:#b9c9d8;font-size:11px}
+.v2-shortcut-row>span{flex:1 1 100%;color:#d7e3ed}
+.v2-shortcut-row kbd{padding:3px 7px;border:1px solid #405a72;border-bottom-width:2px;border-radius:5px;background:#172d42;color:#e4f2fc;font:600 10px 'DM Mono',monospace;white-space:nowrap}
+.v2-shortcut-row>b,.v2-shortcut-row small{color:#829bb2;font-size:10px}
+.v2-shortcut-divider{height:1px;margin:8px 0;background:#30475f}
+.v2-shortcut-note{margin:12px 0 0;color:#8fa7bd;font-size:11px;line-height:1.55}
+@media(max-width:1050px){.v2-shortcuts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.v2-shortcuts-grid{grid-template-columns:1fr}.v2-shortcut-workspace{padding:14px}}
