@@ -151,7 +151,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);setCanUndo(historyPast.current.length>0);setCanRedo(true);onSlideChange(previous);};
   const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);setCanUndo(true);setCanRedo(historyFuture.current.length>0);onSlideChange(next);};
   const drag=useRef<{id:string;node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect;members?:SlideElement[]}|null>(null);
-  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number;baseSize?:number;direction?:string;x?:number;y?:number;members?:SlideElement[]}|null>(null);
+  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body';initialSize?:number;baseSize?:number;direction?:string;x?:number;y?:number;members?:SlideElement[]}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const slideImageInput=useRef<HTMLInputElement>(null);
   const elementImageInput=useRef<HTMLInputElement>(null);
@@ -192,7 +192,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     (d.members||[]).forEach(member=>{const node=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(node)node.style.transform='';});drag.current=null;setInteractionMode('idle');
     if(d.dx||d.dy){const dx=d.dx/d.rect.width*100,dy=d.dy/d.rect.height*100;onSlideChange({elements:(slide.elements||[]).map(e=>(d.members||[]).some(m=>m.id===e.id)?{...e,x:Math.max(0,Math.min(96,e.x+dx)),y:Math.max(0,Math.min(94,e.y+dy))}:e)});}
   };
-  const startCoreDrag=(event:PointerEvent<HTMLDivElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
+  const startCoreDrag=(event:PointerEvent<HTMLDivElement>,kind:'title'|'subtitle'|'body')=>{
     if(editing)return;event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const node=event.currentTarget,rect={width:Math.max(1,node.offsetWidth),height:Math.max(1,node.offsetHeight)} as DOMRect,x=Number((slide as any)[kind+'X']??0),y=Number((slide as any)[kind+'Y']??0);
     coreDrag.current={kind,node,startX:event.clientX,startY:event.clientY,x,y,dx:0,dy:0,rect};setSelected('core-'+kind);setInteractionMode('moving');
@@ -206,7 +206,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     d.node.style.transform=`translate(${x}%,${y}%) scale(${Number((slide as any)[d.kind+'Scale']??1)})`;coreDrag.current=null;setInteractionMode('idle');
     if(d.dx||d.dy)onSlideChange({[d.kind+'X']:x,[d.kind+'Y']:y} as Partial<PresentationSlide>);
   };
-  const coreTransform=(kind:'title'|'subtitle'|'body'|'icon')=>`translate(${Number((slide as any)[kind+'X']??0)}%,${Number((slide as any)[kind+'Y']??0)}%) scale(${Number((slide as any)[kind+'Scale']??1)})`;
+  const coreTransform=(kind:'title'|'subtitle'|'body')=>`translate(${Number((slide as any)[kind+'X']??0)}%,${Number((slide as any)[kind+'Y']??0)}%) scale(${Number((slide as any)[kind+'Scale']??1)})`;
   const startZoneDrag=(event:PointerEvent<HTMLDivElement>,kind:'copy'|'image')=>{
     const node=event.currentTarget,rect=node.getBoundingClientRect();event.preventDefault();event.stopPropagation();node.setPointerCapture(event.pointerId);
     const x=kind==='copy'?(slide.copyZoneX??0):(slide.imageZoneX??0),y=kind==='copy'?(slide.copyZoneY??0):(slide.imageZoneY??0);
@@ -229,7 +229,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const left=Math.min(...members.map(e=>e.x)),top=Math.min(...members.map(e=>e.y)),right=Math.max(...members.map(e=>e.x+e.width)),bottom=Math.max(...members.map((e,i)=>e.y+memberHeights[i]));
     resize.current={id:element.id,node,startX:event.clientX,startY:event.clientY,width:right-left,height:bottom-top,x:left,y:top,dx:0,dy:0,rect,direction:event.currentTarget.dataset.resizeDir||'se',members};setSelected(element.id);setSelectedIds(members.map(e=>e.id));setInteractionMode('resizing');
   };
-  const startCoreResize=(event:PointerEvent<HTMLSpanElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
+  const startCoreResize=(event:PointerEvent<HTMLSpanElement>,kind:'title'|'subtitle'|'body')=>{
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const node=event.currentTarget.parentElement;if(!node)return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
