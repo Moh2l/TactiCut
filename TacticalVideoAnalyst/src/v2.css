@@ -2899,6 +2899,11 @@
 /* Éditeur de diapositives : objets libres superposés au canevas 16:9. */
 .v2-slide-canvas{position:relative!important;overflow:hidden!important}
 .v2-slide-free-element{position:absolute;z-index:5;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Les cadres sont des éléments natifs de la diapositive, y compris en mode présentation. */
+.v2-slide-free-frame{box-sizing:border-box;border:2px solid currentColor;border-radius:10px;background:rgba(22,143,197,.045);overflow:visible}
+.v2-slide-free-frame>span{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
+.v2-presentation-classic-mode .v2-slide-free-frame{min-height:0!important;height:100%}
+.v2-presentation-classic-mode .v2-slide-free-frame>span{inset:0}
 .v2-slide-free-image img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
 .v2-slide-free-icon{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
 .v2-slide-free-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.8}
