@@ -4607,3 +4607,6 @@
 
 /* Outil de tracé Trait / Flèche */
 .v2-ppt-line-tool-picker{position:absolute;z-index:80;top:calc(100% + 7px);left:0;min-width:255px;padding:12px;display:grid;gap:11px;background:#101d2d;border:1px solid #31516c;border-radius:9px;box-shadow:0 12px 30px rgba(0,0,0,.4);color:#eaf3fb}.v2-ppt-line-tool-picker>div{display:grid;gap:6px}.v2-ppt-line-tool-picker b{font-size:11px;color:#a9bfd2}.v2-ppt-line-options{display:flex;gap:5px;flex-wrap:wrap}.v2-ppt-line-options button,.v2-ppt-line-activate{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 9px;border:1px solid #29445d;border-radius:6px;background:#17283a;color:#dceaf6;font-size:11px;cursor:pointer}.v2-ppt-line-options button.active,.v2-ppt-line-activate{border-color:#168fd0;background:#123d5b;color:#fff}.v2-ppt-line-activate{width:100%;font-weight:700}.v2-ppt-canvas.v2-ppt-line-drawing{cursor:crosshair;touch-action:none}.v2-ppt-line-drawing>.v2-slide-canvas{pointer-events:none}.v2-ppt-line-draft{position:absolute;inset:0;width:100%;height:100%;z-index:100;pointer-events:none;overflow:visible}
+
+/* Les traits verticaux/horizontaux doivent garder leur vraie géométrie, sans taille minimale artificielle. */
+.v2-ppt-canvas .v2-slide-free-shape[data-shape-type="line"],.v2-ppt-canvas .v2-slide-free-shape[data-shape-type="arrow"]{min-width:0!important;min-height:0!important;}
