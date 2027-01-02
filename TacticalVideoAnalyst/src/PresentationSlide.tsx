@@ -235,7 +235,12 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
     const node=event.currentTarget.parentElement;if(!node)return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
-    const key=kind+'FontSize',base=kind==='icon'?(slide.iconSize??48):Number((slide as any)[key]??(kind==='title'?52:kind==='subtitle'?16:21));
+    const key=kind+'FontSize';
+    const measured=kind==='icon'?node.querySelector('svg'):node;
+    const computed=measured?getComputedStyle(measured):null;
+    const renderedBase=kind==='icon'?(computed?Number.parseFloat(computed.width):0):(computed?Number.parseFloat(computed.fontSize):0);
+    const fallback=Number((slide as any)[key]??(kind==='title'?52:kind==='subtitle'?16:21));
+    const base=Number.isFinite(renderedBase)&&renderedBase>0?renderedBase:(kind==='icon'?(slide.iconSize??48):fallback);
     const initialScale=Number((slide as any)[kind+'Scale']??1);
     resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base*initialScale,baseSize:base,direction:event.currentTarget.dataset.resizeDir||'se'};
     setSelected('core-'+kind);setInteractionMode('resizing');
@@ -249,7 +254,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const vertical=dir.includes('s')?d.dy:dir.includes('n')?-d.dy:0;
     if(d.core){
       const delta=Math.abs(horizontal)>0&&Math.abs(vertical)>0?(Math.abs(horizontal)>Math.abs(vertical)?horizontal:vertical):(horizontal||vertical);
-      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta*1.25));
+      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta));
       const scale=size/(d.baseSize||24);
       d.node.style.transform=`translate(${Number((slide as any)[d.core+'X']??0)}%,${Number((slide as any)[d.core+'Y']??0)}%) scale(${scale})`;
       return;
