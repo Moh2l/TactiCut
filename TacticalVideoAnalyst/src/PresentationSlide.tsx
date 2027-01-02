@@ -102,13 +102,13 @@ export function PresentationSlideCanvas({slide,compact=false}:{slide:Presentatio
   return <div className={'v2-slide-canvas v2-slide-layout-'+slide.layout+' v2-slide-template-'+(slide.template||'bullets')+(compact?' compact':'')} style={{background:slide.background,color:slide.textColor}}>
     <div className="v2-slide-accent" style={{background:slide.accent}}/>
     <div className="v2-slide-inner">
-      <div className="v2-slide-copy">
-        {slide.icon&&<div className="v2-slide-icon" style={{color:slide.accent,opacity:slide.iconOpacity??1}}><Icon/></div>}
-        {slide.subtitle&&<div className="v2-slide-subtitle" style={{color:slide.accent,fontFamily:slide.subtitleFontFamily||undefined,opacity:slide.subtitleOpacity??1}}>{slide.subtitle}</div>}
-        {slide.title&&<h1 style={{fontFamily:slide.titleFontFamily||undefined,opacity:slide.titleOpacity??1}}>{slide.title}</h1>}
-        {slide.body&&<p style={{fontFamily:slide.bodyFontFamily||undefined,opacity:slide.bodyOpacity??1}}>{slide.body}</p>}
+      <div className="v2-slide-copy" style={{transform:`translate(${slide.copyZoneX??0}%,${slide.copyZoneY??0}%)`}}>
+        {slide.icon&&<div className="v2-slide-icon" style={{color:slide.accent,opacity:slide.iconOpacity??1,'--ppt-icon-size':(slide.iconSize??48)+'px',transform:`translate(${slide.iconX??0}%,${slide.iconY??0}%) scale(${slide.iconScale??1})` } as React.CSSProperties}><Icon/></div>}
+        {slide.subtitle&&<div className="v2-slide-subtitle" style={{color:slide.accent,fontFamily:slide.subtitleFontFamily||undefined,fontSize:slide.subtitleFontSize||undefined,opacity:slide.subtitleOpacity??1,transform:`translate(${slide.subtitleX??0}%,${slide.subtitleY??0}%) scale(${slide.subtitleScale??1})`}}>{slide.subtitle}</div>}
+        {slide.title&&<h1 style={{fontFamily:slide.titleFontFamily||undefined,fontSize:slide.titleFontSize||undefined,opacity:slide.titleOpacity??1,transform:`translate(${slide.titleX??0}%,${slide.titleY??0}%) scale(${slide.titleScale??1})`}}>{slide.title}</h1>}
+        {slide.body&&<p style={{fontFamily:slide.bodyFontFamily||undefined,fontSize:slide.bodyFontSize||undefined,opacity:slide.bodyOpacity??1,transform:`translate(${slide.bodyX??0}%,${slide.bodyY??0}%) scale(${slide.bodyScale??1})`}}>{slide.body}</p>}
       </div>
-      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap" style={{opacity:slide.imageOpacity??1}}>{slide.image?<img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
+      {(slide.image||['image-left','image-right','tactical-board'].includes(slide.template||''))&&<div className="v2-slide-image-wrap" style={{opacity:slide.imageOpacity??1,transform:`translate(${slide.imageZoneX??0}%,${slide.imageZoneY??0}%)`}}>{slide.image?<img src={slide.image} alt="Illustration de la diapositive" style={{objectFit:(slide.imageZoom??1)<1?'contain':'cover',objectPosition:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`,transform:`scale(${slide.imageZoom??1})`,transformOrigin:`${slide.imagePositionX??50}% ${slide.imagePositionY??50}%`}}/>:<div className="v2-slide-image-placeholder"><ImagePlus/><span>ZONE IMAGE</span><small>Importer une image depuis la barre d’outils</small></div>}</div>}
     </div>
     {(slide.elements||[]).map(element=><div key={element.id} className={'v2-slide-free-element v2-slide-free-'+element.kind} data-element-id={element.id} style={{left:element.x+'%',top:element.y+'%',width:element.width+'%',height:element.height?element.height+'%':undefined,fontSize:element.fontSize+'px',color:element.color,fontFamily:element.fontFamily||undefined,zIndex:element.zIndex??5,opacity:element.opacity??1}}>{element.kind==='image'?<img src={element.content} alt="Élément importé"/>:element.kind==='icon'?(()=>{const E=icons[element.content]||Target;return <E/>})():element.kind==='shape'?<ShapeGraphic shape={element.shapeType||element.content as NonNullable<SlideElement['shapeType']>} color={element.color} opacity={element.opacity??1}/>:element.kind==='frame'?<span aria-hidden="true"/>:element.content}</div>)}
   </div>;
@@ -274,7 +274,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       const horizontal=dir.includes('e')?d.dx:dir.includes('w')?-d.dx:0;
       const vertical=dir.includes('s')?d.dy:dir.includes('n')?-d.dy:0;
       const delta=Math.abs(horizontal)>0&&Math.abs(vertical)>0?(Math.abs(horizontal)>Math.abs(vertical)?horizontal:vertical):(horizontal||vertical);
-      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta*1.25));
+      const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta));
       d.node.style.transform='';
       const scale=size/(d.baseSize||24);
       onSlideChange({[d.core+'Scale']:scale} as Partial<PresentationSlide>);
