@@ -236,10 +236,12 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const node=event.currentTarget.parentElement;if(!node)return;
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     const key=kind+'FontSize',base=kind==='icon'?(slide.iconSize??48):Number((slide as any)[key]??(kind==='title'?52:kind==='subtitle'?16:21));
-    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base*(Number((slide as any)[kind+'Scale']??1)),direction:event.currentTarget.dataset.resizeDir||'se'};
+    const initialScale=Number((slide as any)[kind+'Scale']??1);
+    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base*initialScale,baseSize:base,initialScale,direction:event.currentTarget.dataset.resizeDir||'se'};
     setSelected('core-'+kind);setInteractionMode('resizing');
   };
   const moveResize=(event:React.PointerEvent<HTMLSpanElement>)=>{
+    event.stopPropagation();
     const d=resize.current;if(!d)return;
     d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
     const dir=d.direction||'se';
@@ -248,7 +250,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     if(d.core){
       const delta=Math.abs(horizontal)>0&&Math.abs(vertical)>0?(Math.abs(horizontal)>Math.abs(vertical)?horizontal:vertical):(horizontal||vertical);
       const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta*1.25));
-      const scale=size/(d.initialSize||24)*(Number((slide as any)[d.core+'Scale']??1));
+      const scale=size/(d.baseSize||24);
       d.node.style.transform=`translate(${Number((slide as any)[d.core+'X']??0)}%,${Number((slide as any)[d.core+'Y']??0)}%) scale(${scale})`;
       return;
     }
@@ -259,7 +261,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const sx=width/Math.max(0.01,d.width),sy=height/Math.max(0.01,d.height);
     (d.members||[]).forEach(member=>{const el=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(!el)return;el.style.left=`${x+(member.x-d.x!)*sx}%`;el.style.top=`${y+(member.y-d.y!)*sy}%`;el.style.width=`${member.width*sx}%`;if(member.height!==undefined)el.style.height=`${member.height*sy}%`;if(member.kind==='text')el.style.fontSize=`${member.fontSize*Math.min(sx,sy)}px`;});
   };
-  const stopResize=()=>{
+  const stopResize=(event?:React.PointerEvent<HTMLSpanElement>)=>{
+    event?.stopPropagation();
     const d=resize.current;if(!d)return;resize.current=null;setInteractionMode('idle');
     if(d.core){
       const dir=d.direction||'se';
@@ -268,7 +271,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
       const delta=Math.abs(horizontal)>0&&Math.abs(vertical)>0?(Math.abs(horizontal)>Math.abs(vertical)?horizontal:vertical):(horizontal||vertical);
       const size=Math.max(d.core==='icon'?16:8,Math.min(d.core==='icon'?240:120,(d.initialSize||24)+delta*1.25));
       d.node.style.transform='';
-      const scale=size/(d.initialSize||24)*(Number((slide as any)[d.core+'Scale']??1));
+      const scale=size/(d.baseSize||24);
       onSlideChange({[d.core+'Scale']:scale} as Partial<PresentationSlide>);
       return;
     }
