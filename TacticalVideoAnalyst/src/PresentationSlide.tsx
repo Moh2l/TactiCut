@@ -3,7 +3,7 @@ import { Activity, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowRight, Ar
 
 export type SlideElement = {
   id:string;
-  kind:'text'|'image'|'icon'|'frame'|'shape';
+  kind:'text'|'list'|'image'|'icon'|'frame'|'shape';
   content:string;
   x:number;
   y:number;
