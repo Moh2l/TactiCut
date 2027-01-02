@@ -152,7 +152,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const undo=()=>{const previous=historyPast.current.pop();if(!previous)return;historyFuture.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(previous);setCanUndo(historyPast.current.length>0);setCanRedo(true);onSlideChange(previous);};
   const redo=()=>{const next=historyFuture.current.pop();if(!next)return;historyPast.current.push(slide);historyAction.current=true;lastSlide.current=JSON.stringify(next);setCanUndo(true);setCanRedo(historyFuture.current.length>0);onSlideChange(next);};
   const drag=useRef<{id:string;node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect;members?:SlideElement[]}|null>(null);
-  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number;direction?:string;x?:number;y?:number;members?:SlideElement[]}|null>(null);
+  const resize=useRef<{id:string;node:HTMLElement;startX:number;startY:number;width:number;height:number;dx:number;dy:number;rect:DOMRect;core?:'title'|'subtitle'|'body'|'icon';initialSize?:number;baseSize?:number;direction?:string;x?:number;y?:number;members?:SlideElement[]}|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const slideImageInput=useRef<HTMLInputElement>(null);
   const elementImageInput=useRef<HTMLInputElement>(null);
@@ -237,7 +237,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     const rect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();if(!rect)return;
     const key=kind+'FontSize',base=kind==='icon'?(slide.iconSize??48):Number((slide as any)[key]??(kind==='title'?52:kind==='subtitle'?16:21));
     const initialScale=Number((slide as any)[kind+'Scale']??1);
-    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base*initialScale,baseSize:base,initialScale,direction:event.currentTarget.dataset.resizeDir||'se'};
+    resize.current={id:'core-'+kind,node,startX:event.clientX,startY:event.clientY,width:node.getBoundingClientRect().width/rect.width*100,height:node.getBoundingClientRect().height/rect.height*100,dx:0,dy:0,rect,core:kind,initialSize:base*initialScale,baseSize:base,direction:event.currentTarget.dataset.resizeDir||'se'};
     setSelected('core-'+kind);setInteractionMode('resizing');
   };
   const moveResize=(event:React.PointerEvent<HTMLSpanElement>)=>{
