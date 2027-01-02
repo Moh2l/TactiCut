@@ -1962,8 +1962,6 @@
 .v2-slide-accent{position:absolute;inset:0 auto 0 0;width:8px}
 .v2-slide-inner{position:absolute;inset:0;display:flex;align-items:center;gap:5%;padding:7% 8% 8% 10%}
 .v2-slide-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-width:0}
-.v2-slide-icon{display:flex;align-items:center;margin-bottom:3%;opacity:.95}
-.v2-slide-icon svg{width:var(--ppt-icon-size,clamp(20px,4vw,48px));height:var(--ppt-icon-size,clamp(20px,4vw,48px));stroke-width:1.8}
 .v2-slide-subtitle{font-size:clamp(9px,1.3vw,16px);font-weight:850;letter-spacing:.18em;text-transform:uppercase;margin-bottom:2.5%}
 .v2-slide-copy h1{font-size:clamp(22px,4vw,52px);line-height:1.05;letter-spacing:-.035em;font-weight:850;margin:0 0 3%;max-width:100%;overflow-wrap:anywhere}
 .v2-slide-copy p{font-size:clamp(12px,1.65vw,21px);line-height:1.5;white-space:pre-line;opacity:.88;margin:0;max-width:760px}
@@ -3919,7 +3917,6 @@
 .v2-presentation-template-thumb .v2-slide-copy h1{font-size:clamp(7px,1vw,12px)}
 .v2-presentation-template-thumb .v2-slide-copy p{font-size:clamp(5px,.55vw,8px)}
 .v2-presentation-template-thumb .v2-slide-subtitle{font-size:clamp(4px,.45vw,7px)}
-.v2-presentation-template-thumb .v2-slide-icon svg{width:10px;height:10px}
 .v2-presentation-template-thumb .v2-slide-free-element{font-size:clamp(5px,.55vw,8px)!important}
 .v2-presentation-template-thumb .v2-slide-image-placeholder{min-height:0;gap:2px;padding:4px}
 .v2-presentation-template-thumb .v2-slide-image-placeholder svg{width:12px;height:12px}
@@ -4089,7 +4086,6 @@
   align-items:center!important;
   text-align:center!important;
 }
-.v2-slide-template-comparison .v2-slide-icon{margin-bottom:1%!important}
 /* La taille des icônes est pilotée par --ppt-icon-size, propre à chaque diapositive. */
 .v2-slide-template-comparison .v2-slide-subtitle{margin-bottom:1%!important}
 .v2-slide-template-comparison .v2-slide-copy h1{font-size:clamp(19px,2.7vw,36px)!important;line-height:1.08!important;margin:0!important}
@@ -4125,7 +4121,6 @@
   align-items:center!important;
   text-align:center!important;
 }
-.v2-slide-template-three-panels .v2-slide-icon{margin-bottom:1%!important}
 
 .v2-slide-template-three-panels .v2-slide-subtitle{margin-bottom:1%!important}
 .v2-slide-template-three-panels .v2-slide-copy h1{font-size:clamp(19px,2.8vw,38px)!important;line-height:1.08!important;margin:0!important}
@@ -4280,9 +4275,6 @@
   pointer-events:auto!important;
 }
 .v2-ppt-selection-handle:hover{transform:scale(1.12)}
-
-/* Handles unifiés : déplacement des icônes et redimensionnement des éléments natifs */
-.v2-ppt-canvas .v2-slide-icon{position:relative;touch-action:none}
 
 .v2-ppt-canvas .v2-ppt-editable{position:relative}
 .v2-ppt-canvas .v2-ppt-core-selected{outline:2px solid #35a9e4;outline-offset:4px}
