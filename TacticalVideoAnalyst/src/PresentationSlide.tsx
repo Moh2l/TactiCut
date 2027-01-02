@@ -338,7 +338,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         </div>
         <div className="v2-ppt-toolbar-divider"/>
         <div className="v2-ppt-toolbar-group">
-          <button type="button" className={magnetEnabled?'active':''} aria-pressed={magnetEnabled} title={magnetEnabled?'Désactiver le magnétisme':'Activer le magnétisme'} onClick={()=>setMagnetEnabled(value=>!value)}><Magnet size={17}/></button>
+          <button type="button" className={magnetEnabled?'active':''} style={magnetEnabled?{background:'#20364c',borderColor:'#4a83ad',color:'#75d8f2'}:undefined} aria-pressed={magnetEnabled} title={magnetEnabled?'Désactiver le magnétisme':'Activer le magnétisme'} onClick={()=>setMagnetEnabled(value=>!value)}><Magnet size={17}/></button>
           <button type="button" title="Premier plan" disabled={!selectedElement} onClick={()=>reorderSelected('front')}><BringToFront size={17}/></button>
           <button type="button" title="Avancer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('forward')}><ArrowUp size={17}/></button>
           <button type="button" title="Reculer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('backward')}><ArrowDown size={17}/></button>
