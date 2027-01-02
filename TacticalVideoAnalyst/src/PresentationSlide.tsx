@@ -196,12 +196,12 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   };
   const startCoreDrag=(event:PointerEvent<HTMLDivElement>,kind:'title'|'subtitle'|'body'|'icon')=>{
     if(editing)return;event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
-    const node=event.currentTarget,rect=node.getBoundingClientRect(),x=Number((slide as any)[kind+'X']??0),y=Number((slide as any)[kind+'Y']??0);
+    const node=event.currentTarget,rect={width:Math.max(1,node.offsetWidth),height:Math.max(1,node.offsetHeight)} as DOMRect,x=Number((slide as any)[kind+'X']??0),y=Number((slide as any)[kind+'Y']??0);
     coreDrag.current={kind,node,startX:event.clientX,startY:event.clientY,x,y,dx:0,dy:0,rect};setSelected('core-'+kind);setInteractionMode('moving');
   };
   const moveCoreDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
     const d=coreDrag.current;if(!d||d.node!==event.currentTarget)return;d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
-    d.node.style.transform=`translate(${d.x}%,${d.y}%) scale(${Number((slide as any)[d.kind+'Scale']??1)}) translate3d(${d.dx}px,${d.dy}px,0)`;
+    const scale=Math.max(0.01,Number((slide as any)[d.kind+'Scale']??1));d.node.style.transform=`translate(${d.x}%,${d.y}%) scale(${scale}) translate3d(${d.dx/scale}px,${d.dy/scale}px,0)`;
   };
   const stopCoreDrag=()=>{
     const d=coreDrag.current;if(!d)return;const x=d.x+d.dx/d.rect.width*100,y=d.y+d.dy/d.rect.height*100;
