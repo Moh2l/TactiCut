@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Activity, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowRight, ArrowUp, Bold, BringToFront, Circle, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Group, Handshake, Hexagon, ImagePlus, Italic, Lightbulb, Minus, Palette, Pentagon, Redo2, Route, SendToBack, Shield, Shapes, Star, Square, Target, Timer, Trash2, Trophy, Triangle, Type, Underline, Undo2, Ungroup, Users, Zap } from 'lucide-react';
+import { Activity, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowRight, ArrowUp, Bold, BringToFront, Circle, ChartNoAxesCombined, Clock, Crosshair, Flag, Footprints, Gauge, Goal, Group, Handshake, Hexagon, ImagePlus, Italic, Lightbulb, Magnet, Minus, Palette, Pentagon, Redo2, Route, SendToBack, Shield, Shapes, Star, Square, Target, Timer, Trash2, Trophy, Triangle, Type, Underline, Undo2, Ungroup, Users, Zap } from 'lucide-react';
 
 export type SlideElement = {
   id:string;
@@ -138,6 +138,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const [canUndo,setCanUndo]=useState(false);
   const [canRedo,setCanRedo]=useState(false);
   const [showIconPicker,setShowIconPicker]=useState(false);
+  const [magnetEnabled,setMagnetEnabled]=useState(true);
   const [recentColors,setRecentColors]=useState<string[]>(()=>{try{return JSON.parse(window.localStorage.getItem('tacticut-presentation-recent-colors')||'[]').filter((c:unknown)=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)).slice(0,5);}catch{return [];}});
   const applyColor=(color:string,apply:(color:string)=>void)=>{setRecentColors(previous=>{const next=[color,...previous.filter(item=>item.toLowerCase()!==color.toLowerCase())].slice(0,5);try{window.localStorage.setItem('tacticut-presentation-recent-colors',JSON.stringify(next));}catch{}return next;});apply(color);};
   const coreDrag=useRef<{kind:'title'|'subtitle'|'body';node:HTMLElement;startX:number;startY:number;x:number;y:number;dx:number;dy:number;rect:DOMRect}|null>(null);
@@ -172,6 +173,17 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   const changeSelectedFont=(fontFamily:string)=>{if(selectedElement?.kind==='text')onElementChange(selectedElement.id,{fontFamily});else if(selectedCore==='title')onSlideChange({titleFontFamily:fontFamily});else if(selectedCore==='subtitle')onSlideChange({subtitleFontFamily:fontFamily});else if(selectedCore==='body')onSlideChange({bodyFontFamily:fontFamily});};
     const updateText=(field:'title'|'subtitle'|'body',value:string)=>onSlideChange({[field]:value} as Partial<PresentationSlide>);
   const removeSelected=()=>{if(selectedIds.length>1){onSlideChange({elements:(slide.elements||[]).filter(e=>!selectedIds.includes(e.id))});}else if(selectedElement){onElementRemove(selectedElement.id);}else if(selectedCore==='title')onSlideChange({title:''});else if(selectedCore==='subtitle')onSlideChange({subtitle:''});else if(selectedCore==='body')onSlideChange({body:''});else if(selectedCore==='image')onSlideChange({image:undefined});setSelected(null);setSelectedIds([])};
+  const snapMovement=(nodes:HTMLElement[],dx:number,dy:number,rect:DOMRect)=>{
+    if(!magnetEnabled||!nodes.length)return {dx,dy};
+    const movingRects=nodes.map(node=>node.getBoundingClientRect());
+    const moving={left:Math.min(...movingRects.map(r=>r.left))+dx,top:Math.min(...movingRects.map(r=>r.top))+dy,right:Math.max(...movingRects.map(r=>r.right))+dx,bottom:Math.max(...movingRects.map(r=>r.bottom))+dy};
+    const candidates=Array.from(canvas.current?.querySelectorAll<HTMLElement>('.v2-slide-free-element, .v2-ppt-selectable, .v2-slide-image-wrap')||[]).filter(node=>!nodes.some(m=>m===node||m.contains(node)||node.contains(m)));
+    const targets=candidates.map(node=>node.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+    const xTargets=[rect.left,rect.left+rect.width/2,rect.right,...targets.flatMap(r=>[r.left,(r.left+r.right)/2,r.right])];
+    const yTargets=[rect.top,rect.top+rect.height/2,rect.bottom,...targets.flatMap(r=>[r.top,(r.top+r.bottom)/2,r.bottom])];
+    const nearest=(anchors:number[],guides:number[])=>{let best=0,bestDistance=9;for(const a of anchors)for(const g of guides){const delta=g-a,distance=Math.abs(delta);if(distance<bestDistance){best=delta;bestDistance=distance;}}return best;};
+    return {dx:dx+nearest([moving.left,(moving.left+moving.right)/2,moving.right],xTargets),dy:dy+nearest([moving.top,(moving.top+moving.bottom)/2,moving.bottom],yTargets)};
+  };
   const startDrag=(event:PointerEvent<HTMLDivElement>,element:SlideElement)=>{
     if(event.shiftKey){event.preventDefault();event.stopPropagation();setSelected(element.id);setSelectedIds(prev=>prev.includes(element.id)?prev.filter(id=>id!==element.id):[...prev,element.id]);return;}
     if(editing&&(event.target as HTMLElement).closest('[contenteditable="true"]'))return;
@@ -183,8 +195,10 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
   };
   const moveDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
     const d=drag.current;if(!d||d.id!==(event.currentTarget as HTMLElement).dataset.elementId)return;
-    d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
-    (d.members||[]).forEach(member=>{const node=canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null;if(node)node.style.transform=`translate3d(${d.dx}px,${d.dy}px,0)`;});
+    const rawDx=event.clientX-d.startX,rawDy=event.clientY-d.startY;
+    const movingNodes=(d.members||[]).map(member=>canvas.current?.querySelector(`[data-element-id="${member.id}"]`) as HTMLElement|null).filter((node):node is HTMLElement=>!!node);
+    const snapped=snapMovement(movingNodes,rawDx,rawDy,d.rect);d.dx=snapped.dx;d.dy=snapped.dy;
+    movingNodes.forEach(node=>{node.style.transform=`translate3d(${d.dx}px,${d.dy}px,0)`;});
   };
   const stopDrag=()=>{
     const d=drag.current;if(!d)return;
@@ -198,7 +212,9 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     coreDrag.current={kind,node,startX:event.clientX,startY:event.clientY,x,y,dx:0,dy:0,rect};setSelected('core-'+kind);setInteractionMode('moving');
   };
   const moveCoreDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
-    const d=coreDrag.current;if(!d||d.node!==event.currentTarget)return;d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
+    const d=coreDrag.current;if(!d||d.node!==event.currentTarget)return;
+    const rawDx=event.clientX-d.startX,rawDy=event.clientY-d.startY,canvasRect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();
+    const snapped=canvasRect?snapMovement([d.node],rawDx,rawDy,canvasRect):{dx:rawDx,dy:rawDy};d.dx=snapped.dx;d.dy=snapped.dy;
     const scale=Math.max(0.01,Number((slide as any)[d.kind+'Scale']??1));d.node.style.transform=`translate(${d.x}%,${d.y}%) scale(${scale}) translate3d(${d.dx/scale}px,${d.dy/scale}px,0)`;
   };
   const stopCoreDrag=()=>{
@@ -213,7 +229,8 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
     zoneDrag.current={kind,node,startX:event.clientX,startY:event.clientY,x,y,dx:0,dy:0,rect};setInteractionMode('moving');
   };
   const moveZoneDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
-    const d=zoneDrag.current;if(!d||d.node!==event.currentTarget)return;d.dx=event.clientX-d.startX;d.dy=event.clientY-d.startY;
+    const d=zoneDrag.current;if(!d||d.node!==event.currentTarget)return;const rawDx=event.clientX-d.startX,rawDy=event.clientY-d.startY,canvasRect=canvas.current?.querySelector('.v2-slide-canvas')?.getBoundingClientRect();
+    const snapped=canvasRect?snapMovement([d.node],rawDx,rawDy,canvasRect):{dx:rawDx,dy:rawDy};d.dx=snapped.dx;d.dy=snapped.dy;
     d.node.style.transform=`translate(${d.x}%,${d.y}%) translate3d(${d.dx}px,${d.dy}px,0)`;
   };
   const stopZoneDrag=()=>{
@@ -321,6 +338,7 @@ export function PresentationEditor({slide,onSlideChange,onElementChange,onElemen
         </div>
         <div className="v2-ppt-toolbar-divider"/>
         <div className="v2-ppt-toolbar-group">
+          <button type="button" className={magnetEnabled?'active':''} aria-pressed={magnetEnabled} title={magnetEnabled?'Désactiver le magnétisme':'Activer le magnétisme'} onClick={()=>setMagnetEnabled(value=>!value)}><Magnet size={17}/></button>
           <button type="button" title="Premier plan" disabled={!selectedElement} onClick={()=>reorderSelected('front')}><BringToFront size={17}/></button>
           <button type="button" title="Avancer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('forward')}><ArrowUp size={17}/></button>
           <button type="button" title="Reculer d’un plan" disabled={!selectedElement} onClick={()=>reorderSelected('backward')}><ArrowDown size={17}/></button>
